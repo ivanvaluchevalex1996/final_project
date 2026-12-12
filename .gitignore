@@ -1,0 +1,21 @@
+# данные Kaggle — только локально
+data/
+
+# на всякий случай, если csv окажется не в data/
+*.csv
+
+# Python / Jupyter (базово)
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- позже раскомментируй, когда появятся ---
+# .env
+# checkpoints/
+# outputs/
+# submissions/
+# wandb/
+# feature_data/
+# *.parquet
+# *.zip
