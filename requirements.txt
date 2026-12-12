@@ -1,0 +1,6 @@
+# EDA и старт пайплайна (дополняй по мере main.py)
+pandas
+matplotlib
+seaborn
+numpy
+jupyter
