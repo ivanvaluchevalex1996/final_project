@@ -1,6 +1,7 @@
-# EDA и старт пайплайна (дополняй по мере main.py)
+# EDA и пайплайн (дополняй по мере экспериментов)
 pandas
 matplotlib
 seaborn
 numpy
 jupyter
+scikit-learn
