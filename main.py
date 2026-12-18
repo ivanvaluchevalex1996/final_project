@@ -4,19 +4,65 @@ import pandas as pd
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
+from sklearn.neighbors import KNeighborsClassifier
 
 
-def make_model(model_name: str):
-    if model_name == "dummy":
+def make_numeric_transformer(cfg):
+    """Шаги для числовых колонок в ColumnTransformer.
+
+    logreg / dummy: достаточно imputer.
+    knn: TODO — Pipeline: imputer → scaler (порядок важен).
+    """
+    if cfg.MODEL == "knn":
+        return Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())])
+
+    return SimpleImputer(strategy="median")
+
+
+def make_categorical_transformer(cfg):
+    """Категории: imputer → OHE (для всех моделей одинаково)."""
+    return Pipeline(
+        [
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("ohe", OneHotEncoder(handle_unknown="ignore")),
+        ]
+    )
+
+
+def make_preprocess(cfg):
+    """Собирает ColumnTransformer из веток num + cat."""
+    return ColumnTransformer(
+        transformers=[
+            ("num", make_numeric_transformer(cfg), cfg.NUMERIC_FEATURES),
+            ("cat", make_categorical_transformer(cfg), cfg.CATEGORICAL_FEATURES),
+        ],
+    )
+
+
+def make_model(cfg):
+    """Классификатор по cfg.MODEL; гиперы — из config."""
+    if cfg.MODEL == "dummy":
         return DummyClassifier(strategy="most_frequent")
-    if model_name == "logreg":
+    if cfg.MODEL == "logreg":
         return LogisticRegression(max_iter=1000)
-    raise ValueError(f"Unknown MODEL: {model_name!r}")
+    if cfg.MODEL == "knn":
+        return KNeighborsClassifier(n_neighbors=cfg.KNN_N_NEIGHBORS, weights=cfg.KNN_WEIGHTS, metric=cfg.KNN_METRIC)
+    raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
+
+
+def build_pipeline(cfg):
+    """Препроцессинг + модель (всё, что меняется между экспериментами)."""
+    return Pipeline(
+        [
+            ("preprocess", make_preprocess(cfg)),
+            ("model", make_model(cfg)),
+        ]
+    )
 
 
 def fit(cfg):
@@ -27,31 +73,8 @@ def fit(cfg):
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
     X = train[feature_cols]
     y = train[cfg.TARGET]
-    num_cols = cfg.NUMERIC_FEATURES
-    cat_cols = cfg.CATEGORICAL_FEATURES
 
-    preprocess = ColumnTransformer(
-    transformers=[
-        ("num", SimpleImputer(strategy="median"), num_cols),
-        (
-            "cat",
-            Pipeline(
-                [
-                    ("imputer", SimpleImputer(strategy="most_frequent")),
-                    ("ohe", OneHotEncoder(handle_unknown="ignore")),
-                ]
-            ),
-            cat_cols,
-        ),
-    ],
-    )
-
-    model = make_model(cfg.MODEL)
-
-    pipeline = Pipeline([
-        ("preprocess", preprocess),
-        ("model", model),
-    ])
+    pipeline = build_pipeline(cfg)
 
     cv = StratifiedKFold(n_splits=cfg.N_FOLDS, shuffle=cfg.SHUFFLE, random_state=cfg.SEED)
 
@@ -69,7 +92,6 @@ def fit(cfg):
 
     print(f"CV mean: {sum(scores) / len(scores):.4f}")
 
-
     pipeline.fit(X, y)
 
     test = pd.read_csv(cfg.TEST_PATH)
@@ -84,8 +106,6 @@ def fit(cfg):
     test[[cfg.ID_COL, cfg.TARGET]].to_csv(cfg.SUBMISSION_PATH, index=False)
     print(f"Submission saved: {cfg.SUBMISSION_PATH}")
 
+
 if __name__ == "__main__":
     fit(cfg)
-    
-
-

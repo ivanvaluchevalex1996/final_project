@@ -23,8 +23,13 @@ COMPETITION = "titanic"
 EXPERIMENT_TAG = "v1"  # v2, v3 — новые фичи или гиперпараметры при том же MODEL
 
 # --- модель ---
-# "dummy" — мажоритарный класс | "logreg" — логистическая регрессия
-MODEL = "logreg"
+# "dummy" | "logreg" | "knn"
+MODEL = "knn"
+
+# --- KNN (используется при MODEL == "knn") ---
+KNN_N_NEIGHBORS = 5  # TODO: перебирать / менять → EXPERIMENT_TAG v2, v3…
+KNN_WEIGHTS = "uniform"  # "distance"
+KNN_METRIC = "minkowski"  # см. sklearn KNeighborsClassifier
 
 
 def make_experiment_name(competition: str, model: str, tag: str) -> str:
