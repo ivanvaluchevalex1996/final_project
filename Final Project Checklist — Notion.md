@@ -65,7 +65,7 @@
     1. ⚪ Усреднение
     2. ⚪ Voting
     3. ⚪ Stacking через линейную регрессию и Ridge
-7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal.md есть; в main зафиксированы CV: dummy ~0.616, logreg ~0.786 — LB после submit на Kaggle)*
+7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal.md: logreg CV 0.7857 / LB 0.75358; dummy CV 0.6162 / LB 0.62200 — дальше по моделям)*
 
 **Чеклист для сдачи**
 
@@ -95,4 +95,4 @@
 
 ---
 
-*(Локально: соревнования Titanic → House Prices, [Порядок работы.md](./Порядок%20работы.md), [info.md](./info.md). Сделано: `python main.py` → CV + `submissions/titanic_baseline_v1.csv`. Ближайшее: первый submit на Kaggle + LB в journal; KNN; сравнение 1 vs 5 фолдов; README.)*
+*(Локально: соревнования Titanic → House Prices, [Порядок работы.md](./Порядок%20работы.md), [info.md](./info.md). Сделано: submit `titanic_baseline_v1.csv`, LB 0.75358 в journal. Ближайшее: KNN + scaler; 1 vs 5 фолдов; README.)*

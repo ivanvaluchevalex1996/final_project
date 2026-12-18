@@ -26,7 +26,8 @@ SHUFFLE = True
 # --- модель для первого прогона ---
 # "dummy" — всегда предсказывать мажоритарный класс (нижняя планка)
 # "logreg" — логистическая регрессия на препроцессинге из EDA
-MODEL = "logreg"
+# MODEL = "logreg"
+MODEL = "dummy"
 
 # --- признаки (согласовано с EDA.ipynb) ---
 NUMERIC_FEATURES = ["Pclass", "Fare", "Age", "Alone"]
