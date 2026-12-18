@@ -4,7 +4,6 @@ from pathlib import Path
 
 # --- общее ---
 SEED = 42
-EXPERIMENT_NAME = "titanic_baseline_v1"
 
 # --- задача ---
 TASK = "classification"
@@ -17,21 +16,30 @@ DATA_DIR = Path("data/titanic")
 TRAIN_PATH = DATA_DIR / "train.csv"
 TEST_PATH = DATA_DIR / "test.csv"
 SUBMISSION_DIR = Path("submissions")
+
+# --- эксперимент (имя сабмита) ---
+# Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
+COMPETITION = "titanic"
+EXPERIMENT_TAG = "v1"  # v2, v3 — новые фичи или гиперпараметры при том же MODEL
+
+# --- модель ---
+# "dummy" — мажоритарный класс | "logreg" — логистическая регрессия
+MODEL = "logreg"
+
+
+def make_experiment_name(competition: str, model: str, tag: str) -> str:
+    return f"{competition}_{model}_{tag}"
+
+
+EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
 
 # --- валидация ---
 N_FOLDS = 5
 SHUFFLE = True
 
-# --- модель для первого прогона ---
-# "dummy" — всегда предсказывать мажоритарный класс (нижняя планка)
-# "logreg" — логистическая регрессия на препроцессинге из EDA
-# MODEL = "logreg"
-MODEL = "dummy"
-
 # --- признаки (согласовано с EDA.ipynb) ---
 NUMERIC_FEATURES = ["Pclass", "Fare", "Age", "Alone"]
 CATEGORICAL_FEATURES = ["Sex", "Embarked"]
 
 DROP_COLUMNS = ["PassengerId", "Name", "Ticket", "Cabin", "SibSp", "Parch"]
-

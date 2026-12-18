@@ -21,6 +21,7 @@ def make_model(model_name: str):
 
 def fit(cfg):
     np.random.seed(cfg.SEED)
+    print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL})")
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES

@@ -44,7 +44,7 @@ _KNN + нормализация числовых фичей; зафиксиро�
 
 - **EDA:**  
 - **Препроцессинг:** dummy не использует фичи по сути (всегда мода) — препроцессинг для LB не важен; CV/LB совпали (~0.62).  
-- **Идеи на потом:** для сабмитов разные `EXPERIMENT_NAME` (например `titanic_dummy_v1` / `titanic_logreg_v1`), чтобы локальный csv не путать; перед продолжением вернуть `MODEL=logreg` в config.  
+- **Идеи на потом:** `EXPERIMENT_NAME` в config считается из `COMPETITION` + `MODEL` + `EXPERIMENT_TAG` → отдельный csv на run (например `titanic_logreg_v1.csv`). Новая итерация той же модели — подними `EXPERIMENT_TAG` до `v2`.  
 
 ---
 
