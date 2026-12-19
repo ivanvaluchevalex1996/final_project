@@ -20,14 +20,14 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v1"  # v2, v3 — новые фичи или гиперпараметры при том же MODEL
+EXPERIMENT_TAG = "v2"  # v2, v3 — новые фичи или гиперпараметры при том же MODEL
 
 # --- модель ---
 # "dummy" | "logreg" | "knn"
-MODEL = "knn"
+MODEL = "logreg"
 
 # --- KNN (используется при MODEL == "knn") ---
-KNN_N_NEIGHBORS = 5  # TODO: перебирать / менять → EXPERIMENT_TAG v2, v3…
+KNN_N_NEIGHBORS = 15
 KNN_WEIGHTS = "uniform"  # "distance"
 KNN_METRIC = "minkowski"  # см. sklearn KNeighborsClassifier
 
@@ -40,8 +40,11 @@ EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
 
 # --- валидация ---
-N_FOLDS = 5
+# "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
+VALIDATION_MODE = "holdout"
+N_FOLDS = 10  # для cv / both; минимум 2 (n_splits=1 в sklearn нельзя)
 SHUFFLE = True
+HOLDOUT_TEST_SIZE = 0.2  # доля val при holdout (stratify по TARGET)
 
 # --- признаки (согласовано с EDA.ipynb) ---
 NUMERIC_FEATURES = ["Pclass", "Fare", "Age", "Alone"]

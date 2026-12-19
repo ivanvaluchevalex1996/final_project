@@ -2,7 +2,7 @@ from sklearn.compose import ColumnTransformer
 import config as cfg
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
@@ -16,7 +16,7 @@ def make_numeric_transformer(cfg):
     """Шаги для числовых колонок в ColumnTransformer.
 
     logreg / dummy: достаточно imputer.
-    knn: TODO — Pipeline: imputer → scaler (порядок важен).
+    knn: Pipeline imputer → scaler (порядок важен).
     """
     if cfg.MODEL == "knn":
         return Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())])
@@ -57,6 +57,7 @@ def make_model(cfg):
 
 def build_pipeline(cfg):
     """Препроцессинг + модель (всё, что меняется между экспериментами)."""
+    # фывфывфывфывфывфывфывфыв
     return Pipeline(
         [
             ("preprocess", make_preprocess(cfg)),
@@ -65,42 +66,76 @@ def build_pipeline(cfg):
     )
 
 
+def run_holdout(cfg, X_train, y_train):
+    """Одно stratified разбиение train/val на train (оценка, не сабмит)."""
+    X_tr, X_val, y_tr, y_val = train_test_split(
+        X_train,
+        y_train,
+        test_size=cfg.HOLDOUT_TEST_SIZE,
+        random_state=cfg.SEED,
+        stratify=y_train,
+    )
+    pipeline = build_pipeline(cfg)
+    pipeline.fit(X_tr, y_tr)
+    preds = pipeline.predict(X_val)
+    return accuracy_score(y_val, preds)
+
+
+def run_cv(cfg, X_train, y_train):
+    """Stratified K-fold; возвращает список скоров по фолдам."""
+    if cfg.N_FOLDS < 2:
+        raise ValueError(
+            f"StratifiedKFold: N_FOLDS must be >= 2, got {cfg.N_FOLDS}. "
+            "Для одного split используй VALIDATION_MODE='holdout'."
+        )
+    cv = StratifiedKFold(n_splits=cfg.N_FOLDS, shuffle=cfg.SHUFFLE, random_state=cfg.SEED)
+    scores = []
+    for fold, (tr_idx, val_idx) in enumerate(cv.split(X_train, y_train)):
+        X_tr, X_val = X_train.iloc[tr_idx], X_train.iloc[val_idx]
+        y_tr, y_val = y_train.iloc[tr_idx], y_train.iloc[val_idx]
+        pipeline = build_pipeline(cfg)
+        pipeline.fit(X_tr, y_tr)
+        preds = pipeline.predict(X_val)
+        score = accuracy_score(y_val, preds)
+        scores.append(score)
+        print(f"fold {fold}: accuracy = {score:.4f}")
+    return scores
+
+
 def fit(cfg):
     np.random.seed(cfg.SEED)
     print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL})")
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
-    X = train[feature_cols]
-    y = train[cfg.TARGET]
+    X_train = train[feature_cols]
+    y_train = train[cfg.TARGET]
 
+    mode = cfg.VALIDATION_MODE
+    if mode not in ("cv", "holdout", "both"):
+        raise ValueError(f"Unknown VALIDATION_MODE: {mode!r}")
+
+    if mode in ("holdout", "both"):
+        holdout_score = run_holdout(cfg, X_train, y_train)
+        print(
+            f"Hold-out accuracy (test_size={cfg.HOLDOUT_TEST_SIZE}): {holdout_score:.4f}"
+        )
+
+    if mode in ("cv", "both"):
+        scores = run_cv(cfg, X_train, y_train)
+        print(f"CV mean ({cfg.N_FOLDS}-fold): {sum(scores) / len(scores):.4f}")
+
+    # Kaggle: новый pipeline (модели hold-out/CV выше не переиспользуем).
+    # fit на всём train.csv; predict только на test.csv → submission.
     pipeline = build_pipeline(cfg)
-
-    cv = StratifiedKFold(n_splits=cfg.N_FOLDS, shuffle=cfg.SHUFFLE, random_state=cfg.SEED)
-
-    scores = []
-
-    for fold, (tr_idx, val_idx) in enumerate(cv.split(X, y)):
-        X_tr, X_val = X.iloc[tr_idx], X.iloc[val_idx]
-        y_tr, y_val = y.iloc[tr_idx], y.iloc[val_idx]
-
-        pipeline.fit(X_tr, y_tr)
-        preds = pipeline.predict(X_val)
-        score = accuracy_score(y_val, preds)
-        scores.append(score)
-        print(f"fold {fold}: accuracy = {score:.4f}")
-
-    print(f"CV mean: {sum(scores) / len(scores):.4f}")
-
-    pipeline.fit(X, y)
+    pipeline.fit(X_train, y_train)
 
     test = pd.read_csv(cfg.TEST_PATH)
     test["Alone"] = (test["SibSp"] + test["Parch"] == 0).astype(int)
     X_test = test[feature_cols]
+    y_test = pipeline.predict(X_test)
 
-    preds = pipeline.predict(X_test)
-
-    test[cfg.TARGET] = preds
+    test[cfg.TARGET] = y_test
 
     cfg.SUBMISSION_DIR.mkdir(parents=True, exist_ok=True)
     test[[cfg.ID_COL, cfg.TARGET]].to_csv(cfg.SUBMISSION_PATH, index=False)
