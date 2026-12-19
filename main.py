@@ -10,6 +10,7 @@ from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
 
 
 def make_numeric_transformer(cfg):
@@ -52,12 +53,13 @@ def make_model(cfg):
         return LogisticRegression(max_iter=1000)
     if cfg.MODEL == "knn":
         return KNeighborsClassifier(n_neighbors=cfg.KNN_N_NEIGHBORS, weights=cfg.KNN_WEIGHTS, metric=cfg.KNN_METRIC)
+    if cfg.MODEL == "tree":
+        return DecisionTreeClassifier(max_depth=cfg.TREE_MAX_DEPTH, random_state=cfg.SEED, min_samples_leaf=cfg.TREE_MIN_SAMPLES_LEAF)
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
 
 def build_pipeline(cfg):
     """Препроцессинг + модель (всё, что меняется между экспериментами)."""
-    # фывфывфывфывфывфывфывфыв
     return Pipeline(
         [
             ("preprocess", make_preprocess(cfg)),

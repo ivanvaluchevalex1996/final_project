@@ -22,7 +22,7 @@
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
 
 **Фокус на этой неделе (одна строка):**  
-_дерево / Random Forest по чеклисту §4.4–4.5_
+_Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
 
 ---
 
@@ -38,8 +38,9 @@ _дерево / Random Forest по чеклисту §4.4–4.5_
 | 2   | 18.12 | Titanic | `titanic_logreg_v1` | `titanic_baseline_v1.csv` | Pipeline imputer+OHE, Alone; сабмит + локально `both`: holdout + **5-fold**               | те же                                   | holdout **0.7709**, CV **0.7857** (5-fold)  | **0.75358** | **v1** = первый logreg; LB ≈ CV −0.03                                                                 |
 | 3   | 18.12 | Titanic | `titanic_knn_v1`    | `titanic_knn_v1.csv`      | KNN+scaler; `k=5`, uniform, minkowski; **5-fold**                                         | те же                                   | 0.8002                                      | **0.75598** | CV выше, чем у v2 при 10-fold — сравнивать осторожно (разное K fold)                                  |
 | 4   | 18.12 | Titanic | `titanic_logreg_v2` | `titanic_logreg_v2.csv`   | logreg; **10-fold CV** и отдельно **holdout 20%** (разные `VALIDATION_MODE`, один config) | те же                                   | holdout **0.7709**, CV **0.7856** (10-fold) | **0.75358** | сабмит один: full train → test; при переключении cv/holdout файл **перезаписывается**, LB не меняется |
-| 5   | 18.12 | Titanic | `titanic_knn_v2`    | `titanic_knn_v2.csv`      | `k=15`, uniform, minkowski; **10-fold**                                                   | те же                                   | 0.7968                                      | **0.76076** | **лучший LB**; +0.005 vs knn v1                                                                       |
-| 6   |       |         |                     |                           |                                                                                           |                                         |                                             |             |                                                                                                       |
+| 5   | 18.12 | Titanic | `titanic_knn_v2`    | `titanic_knn_v2.csv`      | `k=15`, uniform, minkowski; **10-fold**                                                   | те же                                   | 0.7968                                      | **0.76076** | +0.005 vs knn v1 на LB                                                                                |
+| 6   | 19.12 | Titanic | `titanic_tree_v1`   | `titanic_tree_v1.csv`     | DecisionTree, `max_depth=10`; imputer+OHE; **10-fold**                                    | те же                                   | 0.8126                                      | **0.77272** | CV−LB ~0.04 — переобучение                                                                            |
+| 7   | 19.12 | Titanic | `titanic_tree_v2`   | `titanic_tree_v2.csv`     | `max_depth=5`, `min_samples_leaf=5`; **10-fold**                                          | те же                                   | 0.8047                                      | **0.77751** | **лучший LB**; +0.005 vs tree v1; CV↓ но LB↑ — регуляризация сработала                                  |
 
 **Метрика Titanic:** accuracy на train. **Hold-out** — один stratified split (`HOLDOUT_TEST_SIZE`). **CV** — StratifiedKFold (`N_FOLDS≥2`, `SEED=42`). **LB** — только после сабмита; схема валидации на LB не влияет.
 
