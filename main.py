@@ -11,6 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
 
 
 def make_numeric_transformer(cfg):
@@ -55,6 +56,14 @@ def make_model(cfg):
         return KNeighborsClassifier(n_neighbors=cfg.KNN_N_NEIGHBORS, weights=cfg.KNN_WEIGHTS, metric=cfg.KNN_METRIC)
     if cfg.MODEL == "tree":
         return DecisionTreeClassifier(max_depth=cfg.TREE_MAX_DEPTH, random_state=cfg.SEED, min_samples_leaf=cfg.TREE_MIN_SAMPLES_LEAF)
+    if cfg.MODEL == "rf":
+        return RandomForestClassifier(
+            n_estimators=cfg.RF_N_ESTIMATORS,
+            max_depth=cfg.RF_MAX_DEPTH,
+            min_samples_leaf=cfg.RF_MIN_SAMPLES_LEAF,
+            max_features=cfg.RF_MAX_FEATURES,
+            random_state=cfg.SEED,
+        )
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
 

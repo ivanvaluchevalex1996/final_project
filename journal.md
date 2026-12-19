@@ -22,7 +22,7 @@
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
 
 **Фокус на этой неделе (одна строка):**  
-_Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
+_опц. RF v2 (другие гиперы) / фичи / бустинг; tree `ccp_alpha` — не обязательно_
 
 ---
 
@@ -42,6 +42,7 @@ _Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
 | 6   | 19.12 | Titanic | `titanic_tree_v1`   | `titanic_tree_v1.csv`     | DecisionTree, `max_depth=10`; imputer+OHE; **10-fold**                                    | те же                                   | 0.8126                                      | **0.77272** | CV−LB ~0.04 — переобучение                                                                            |
 | 7   | 19.12 | Titanic | `titanic_tree_v2`   | `titanic_tree_v2.csv`     | `max_depth=5`, `min_samples_leaf=5`; **10-fold**                                          | те же                                   | 0.8047                                      | **0.77751** | **лучший LB**; +0.005 vs tree v1; CV↓ но LB↑ — регуляризация сработала                                  |
 | 8   | 19.12 | Titanic | `titanic_knn_v3`    | `titanic_knn_v3.csv`      | `k=15`, **`weights=distance`**, minkowski; **10-fold** (vs v2 uniform)                    | те же                                   | 0.7968                                      | **0.72727** | CV как v2, LB −0.033 — distance для сабмита не берём; чеклист §4.3 закрыт                                  |
+| 9   | 19.12 | Titanic | `titanic_rf_v1`     | `titanic_rf_v1.csv`       | RF `n_estimators=100`, `max_depth=5`, `min_samples_leaf=5`, `max_features=sqrt`; **10-fold** (как tree v2) | те же                                   | **0.8226**                                  | **0.77751** | LB **= tree v2**; CV↑ (~+0.018), CV−LB ~0.045 — ансамбль стабилизировал CV, на test без прироста; см. заметку RF |
 
 **Метрика Titanic:** accuracy на train. **Hold-out** — один stratified split (`HOLDOUT_TEST_SIZE`). **CV** — StratifiedKFold (`N_FOLDS≥2`, `SEED=42`). **LB** — только после сабмита; схема валидации на LB не влияет.
 
@@ -55,7 +56,8 @@ _Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
 - **Препроцессинг (чеклист §2.2):** **StandardScaler** только в `make_numeric_transformer` при `MODEL=knn` (после imputer: Fare/Age в одном масштабе для расстояний). У **logreg/dummy** — только `SimpleImputer` на num, без scaler; **OHE** на категориях для всех. Отдельный сабмит «до/после scaler» не делали — сравнение по смыслу: knn v1/v2 vs logreg.  
 - **Валидация (чеклист §3):** `logreg v2`: hold-out **0.7709** vs **10-fold** CV **0.7856** (`SEED=42`, `test_size=0.2`). Раньше `logreg v1` + `both`: holdout **0.7709**, **5-fold** **0.7857** — картина та же. Hold-out чуть ниже среднего CV; одним split можно недооценить/переоценить. **CV / holdout** — только консоль и журнал; **submission** пишется каждый run на full train. LB от `VALIDATION_MODE` не зависит.  
 - **KNN гиперы (чеклист §4.3):** k=5/15; uniform (v1/v2) vs **distance** (v3). Лучший KNN: **v2 uniform** LB 0.76076; distance сильно просел на LB при том же CV.  
-- **Идеи на потом:** RF §4.5; опц. KNN `metric=manhattan` — не обязательно.
+- **RF v1 (чеклист §4.5):** те же `depth=5`, `min_samples_leaf=5`, что tree v2 + 100 деревьев. CV **0.8226**, LB **0.77751** (= tree v2). Больше деревьей ≠ лучше LB: базовые деревья **мелкие и похожие**, усреднение мало меняет **ошибки на test**; потолок ~0.78 — фичи/шум. **rf v2:** `max_depth=None` или больше `n_estimators` — проверить, даст ли LB > 0.77751.
+- **Идеи на потом:** опц. KNN `metric=manhattan` — не обязательно.
 
 ---
 

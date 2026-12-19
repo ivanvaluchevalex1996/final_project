@@ -23,11 +23,11 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v3"  # knn v3: weights=distance (см. KNN_*)
+EXPERIMENT_TAG = "v1"  # rf v1: первый Random Forest (§4.5)
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree"
-MODEL = "knn"
+# "dummy" | "logreg" | "knn" | "tree" | "rf"
+MODEL = "rf"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
@@ -41,6 +41,12 @@ KNN_METRIC = "minkowski"
 # --- Decision Tree (используется при MODEL == "tree") ---
 TREE_MAX_DEPTH = 5
 TREE_MIN_SAMPLES_LEAF = 5
+
+# --- Random Forest (используется при MODEL == "rf") ---
+RF_N_ESTIMATORS = 100
+RF_MAX_DEPTH = 5  # как tree v2 — удобно сравнить с одним деревом
+RF_MIN_SAMPLES_LEAF = 5
+RF_MAX_FEATURES = "sqrt"
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
