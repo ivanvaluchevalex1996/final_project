@@ -37,7 +37,7 @@
 
         **Попробуйте разное значения параметра нормализации**
 
-    3. 🟡 KNN (sklearn) с разными гиперпараметрами (n_neighbors, weight, metric) *(k=5→v1, k=15→v2, LB до 0.76076; `weights=distance` — ⚪)*
+    3. 🟢 KNN (sklearn) с разными гиперпараметрами (n_neighbors, weight, metric) *(k=5/15, uniform vs distance v3; лучший KNN **v2 uniform** LB 0.76076; distance v3 LB 0.72727 — journal)*
     4. 🟢 Решающее дерево (sklearn) *(v1 depth=10, v2 depth=5 + min_samples_leaf=5; лучший LB **v2 0.77751** — journal)*
     5. ⚪ Random Forest (sklearn) с разными гиперпараметрами
     6. Бустинги

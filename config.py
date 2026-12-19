@@ -23,19 +23,20 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v2"  # v2, v3 — новые фичи или гиперпараметры при том же MODEL
+EXPERIMENT_TAG = "v3"  # knn v3: weights=distance (см. KNN_*)
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree" 
-MODEL = "tree"
+# "dummy" | "logreg" | "knn" | "tree"
+MODEL = "knn"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
 
 # --- KNN (используется при MODEL == "knn") ---
+# v3: k=15 как у v2, меняем только weights → distance (чеклист §4.3)
 KNN_N_NEIGHBORS = 15
-KNN_WEIGHTS = "uniform"  # "distance"
-KNN_METRIC = "minkowski"  # см. sklearn KNeighborsClassifier
+KNN_WEIGHTS = "distance"
+KNN_METRIC = "minkowski"
 
 # --- Decision Tree (используется при MODEL == "tree") ---
 TREE_MAX_DEPTH = 5

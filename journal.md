@@ -16,7 +16,7 @@
 - [x] Первый сабмит на Kaggle (проверить пайплайн)
 - [x] KNN в `main` + scaler; CV и LB
 - [x] KNN: `k=15` → `titanic_knn_v2` (CV/LB в таблице)
-- [ ] KNN: опционально `weights=distance` → `v3`
+- [x] KNN: `weights=distance` → v3 (LB хуже v2)
 - [x] Hold-out vs 5-fold CV (logreg, `VALIDATION_MODE=both`) — чеклист §3
 - [x] Сравнение CV: logreg 5-fold vs 10-fold
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
@@ -41,6 +41,7 @@ _Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
 | 5   | 18.12 | Titanic | `titanic_knn_v2`    | `titanic_knn_v2.csv`      | `k=15`, uniform, minkowski; **10-fold**                                                   | те же                                   | 0.7968                                      | **0.76076** | +0.005 vs knn v1 на LB                                                                                |
 | 6   | 19.12 | Titanic | `titanic_tree_v1`   | `titanic_tree_v1.csv`     | DecisionTree, `max_depth=10`; imputer+OHE; **10-fold**                                    | те же                                   | 0.8126                                      | **0.77272** | CV−LB ~0.04 — переобучение                                                                            |
 | 7   | 19.12 | Titanic | `titanic_tree_v2`   | `titanic_tree_v2.csv`     | `max_depth=5`, `min_samples_leaf=5`; **10-fold**                                          | те же                                   | 0.8047                                      | **0.77751** | **лучший LB**; +0.005 vs tree v1; CV↓ но LB↑ — регуляризация сработала                                  |
+| 8   | 19.12 | Titanic | `titanic_knn_v3`    | `titanic_knn_v3.csv`      | `k=15`, **`weights=distance`**, minkowski; **10-fold** (vs v2 uniform)                    | те же                                   | 0.7968                                      | **0.72727** | CV как v2, LB −0.033 — distance для сабмита не берём; чеклист §4.3 закрыт                                  |
 
 **Метрика Titanic:** accuracy на train. **Hold-out** — один stratified split (`HOLDOUT_TEST_SIZE`). **CV** — StratifiedKFold (`N_FOLDS≥2`, `SEED=42`). **LB** — только после сабмита; схема валидации на LB не влияет.
 
@@ -53,8 +54,8 @@ _Random Forest §4.5; опц. поджать дерево (`min_samples_leaf`)_
 - **EDA:**  
 - **Препроцессинг (чеклист §2.2):** **StandardScaler** только в `make_numeric_transformer` при `MODEL=knn` (после imputer: Fare/Age в одном масштабе для расстояний). У **logreg/dummy** — только `SimpleImputer` на num, без scaler; **OHE** на категориях для всех. Отдельный сабмит «до/после scaler» не делали — сравнение по смыслу: knn v1/v2 vs logreg.  
 - **Валидация (чеклист §3):** `logreg v2`: hold-out **0.7709** vs **10-fold** CV **0.7856** (`SEED=42`, `test_size=0.2`). Раньше `logreg v1` + `both`: holdout **0.7709**, **5-fold** **0.7857** — картина та же. Hold-out чуть ниже среднего CV; одним split можно недооценить/переоценить. **CV / holdout** — только консоль и журнал; **submission** пишется каждый run на full train. LB от `VALIDATION_MODE` не зависит.  
-- **KNN гиперы (чеклист §4.3):** `k=5` (v1), `k=15` (v2); **uniform**; metric **minkowski**. `weights=distance` — не пробовали.  
-- **Идеи на потом:** дерево/RF; опц. knn v3 distance.
+- **KNN гиперы (чеклист §4.3):** k=5/15; uniform (v1/v2) vs **distance** (v3). Лучший KNN: **v2 uniform** LB 0.76076; distance сильно просел на LB при том же CV.  
+- **Идеи на потом:** RF §4.5; опц. KNN `metric=manhattan` — не обязательно.
 
 ---
 
