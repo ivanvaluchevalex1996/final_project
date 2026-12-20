@@ -22,7 +22,7 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v2"  # tree v2 — якорь; для §2.3 снова меняй DROP_FEATURES + tag
+EXPERIMENT_TAG = "v2"  # tree v2; §2.4: меняй CAT_ENCODING + tag для сравнения
 
 # --- модель ---
 # "dummy" | "logreg" | "knn" | "tree" | "rf"
@@ -63,6 +63,9 @@ CATEGORICAL_FEATURES_ALL = ["Sex", "Embarked"]
 DROP_FEATURES: list[str] = []
 
 DROP_COLUMNS = ["PassengerId", "Name", "Ticket", "Cabin", "SibSp", "Parch"]
+
+# --- категории §2.4: "ohe" (база) | "ordinal" ---
+CAT_ENCODING = "ohe"  # "ohe" | "ordinal" — §2.4
 
 NUMERIC_FEATURES, CATEGORICAL_FEATURES = resolve_model_features(
     NUMERIC_FEATURES_ALL,
