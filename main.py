@@ -12,6 +12,7 @@ from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
+from utils import report_feature_diagnostics
 
 
 def make_numeric_transformer(cfg):
@@ -119,6 +120,13 @@ def fit(cfg):
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
+    report_feature_diagnostics(
+        train,
+        feature_cols,
+        drop_features=cfg.DROP_FEATURES,
+        numeric_features=cfg.NUMERIC_FEATURES,
+        categorical_features=cfg.CATEGORICAL_FEATURES,
+    )
     X_train = train[feature_cols]
     y_train = train[cfg.TARGET]
 

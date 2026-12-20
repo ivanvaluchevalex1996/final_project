@@ -1,6 +1,5 @@
-"""Настройки пайплайна. Меняй здесь пути, CV и модель — как в config.py у ментора."""
-
 from pathlib import Path
+from utils import resolve_model_features
 
 def make_experiment_name(competition: str, model: str, tag: str) -> str:
     return f"{competition}_{model}_{tag}"
@@ -23,11 +22,11 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v1"  # rf v1: первый Random Forest (§4.5)
+EXPERIMENT_TAG = "v2"  # tree v2 — якорь; для §2.3 снова меняй DROP_FEATURES + tag
 
 # --- модель ---
 # "dummy" | "logreg" | "knn" | "tree" | "rf"
-MODEL = "rf"
+MODEL = "tree"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
@@ -56,7 +55,17 @@ SHUFFLE = True
 HOLDOUT_TEST_SIZE = 0.2  # доля val при holdout (stratify по TARGET)
 
 # --- признаки (согласовано с EDA.ipynb) ---
-NUMERIC_FEATURES = ["Pclass", "Fare", "Age", "Alone"]
-CATEGORICAL_FEATURES = ["Sex", "Embarked"]
+NUMERIC_FEATURES_ALL = ["Pclass", "Fare", "Age", "Alone"]
+CATEGORICAL_FEATURES_ALL = ["Sex", "Embarked"]
+
+# Чеклист §2.3: одна (или несколько) колонок убрать из модели для A/B на том же MODEL/CV.
+# Примеры: ["Fare"] или ["Pclass"] — не обе сразу для первого вывода. Пустой список = полный набор (как tree v2).
+DROP_FEATURES: list[str] = []
 
 DROP_COLUMNS = ["PassengerId", "Name", "Ticket", "Cabin", "SibSp", "Parch"]
+
+NUMERIC_FEATURES, CATEGORICAL_FEATURES = resolve_model_features(
+    NUMERIC_FEATURES_ALL,
+    CATEGORICAL_FEATURES_ALL,
+    DROP_FEATURES,
+)
