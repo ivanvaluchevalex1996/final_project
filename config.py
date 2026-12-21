@@ -67,6 +67,13 @@ DROP_COLUMNS = ["PassengerId", "Name", "Ticket", "Cabin", "SibSp", "Parch"]
 # --- категории §2.4: "ohe" (база) | "ordinal" ---
 CAT_ENCODING = "ohe"  # "ohe" | "ordinal" — §2.4
 
+# --- Fare §2.5: transform только колонки Fare (не оба True сразу) ---
+# Оба False = сырой Fare (tree v2).
+FARE_QUANTILE_TRANSFORMER = False
+FARE_ROBUST_TRANSFORMER = False
+FARE_QUANTILE_N_QUANTILES = 100
+FARE_QUANTILE_OUTPUT = "uniform"
+
 NUMERIC_FEATURES, CATEGORICAL_FEATURES = resolve_model_features(
     NUMERIC_FEATURES_ALL,
     CATEGORICAL_FEATURES_ALL,

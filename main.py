@@ -1,63 +1,16 @@
-from sklearn.compose import ColumnTransformer
 import config as cfg
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
-from sklearn.impute import SimpleImputer
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
+from preprocessing import make_preprocess
 from utils import report_feature_diagnostics
-
-
-def make_numeric_transformer(cfg):
-    """Шаги для числовых колонок в ColumnTransformer.
-
-    logreg / dummy: достаточно imputer.
-    knn: Pipeline imputer → scaler (порядок важен).
-    """
-    if cfg.MODEL == "knn":
-        return Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())])
-
-    return SimpleImputer(strategy="median")
-
-
-def make_categorical_transformer(cfg):
-    """Категории: imputer → OHE или OrdinalEncoder (config.CAT_ENCODING, §2.4)."""
-    steps: list[tuple[str, object]] = [
-        ("imputer", SimpleImputer(strategy="most_frequent")),
-    ]
-    encoding = cfg.CAT_ENCODING
-    if encoding == "ohe":
-        steps.append(("encoder", OneHotEncoder(handle_unknown="ignore")))
-    elif encoding == "ordinal":
-        steps.append(
-            (
-                "encoder",
-                OrdinalEncoder(
-                    handle_unknown="use_encoded_value",
-                    unknown_value=-1,
-                ),
-            )
-        )
-    else:
-        raise ValueError(f"Unknown CAT_ENCODING: {encoding!r} (expected 'ohe' or 'ordinal')")
-    return Pipeline(steps)
-
-
-def make_preprocess(cfg):
-    """Собирает ColumnTransformer из веток num + cat."""
-    return ColumnTransformer(
-        transformers=[
-            ("num", make_numeric_transformer(cfg), cfg.NUMERIC_FEATURES),
-            ("cat", make_categorical_transformer(cfg), cfg.CATEGORICAL_FEATURES),
-        ],
-    )
 
 
 def make_model(cfg):
@@ -129,7 +82,12 @@ def run_cv(cfg, X_train, y_train):
 
 def fit(cfg):
     np.random.seed(cfg.SEED)
-    print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
+    print(
+        f"Experiment: {cfg.EXPERIMENT_NAME} "
+        f"(MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING}, "
+        f"FARE_QUANTILE_TRANSFORMER={cfg.FARE_QUANTILE_TRANSFORMER}, "
+        f"FARE_ROBUST_TRANSFORMER={cfg.FARE_ROBUST_TRANSFORMER})"
+    )
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
