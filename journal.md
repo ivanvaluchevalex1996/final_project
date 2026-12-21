@@ -23,7 +23,7 @@
 - [x] **§2.5:** выбросы Fare в EDA; QT/Robust на logreg — LB **0.75358** (= v2); в `main` сырой Fare. Код эксперимента: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b).
 
 **Фокус на этой неделе (одна строка):**  
-_опц. RF v2 (другие гиперы) / фичи / бустинг; tree `ccp_alpha` — не обязательно_
+_бустинги (§4.6); якорь LB — tree / **rf v1** ⭐ **0.77751**_
 
 ---
 
@@ -82,6 +82,7 @@ _опц. RF v2 (другие гиперы) / фичи / бустинг; tree `cc
 | # | дата | сорев | experiment | файл сабмита | гипотеза / что изменил | фичи | CV | LB | комментарий |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | 19.12 | Titanic | `titanic_rf_v1` | `titanic_rf_v1.csv` | 100 est., depth=5, leaf=5, `max_features=sqrt` | те же | **0.8226** | ⭐ **0.77751** | CV↑, LB = tree v2 |
+| 22 | 21.12 | Titanic | `titanic_rf_v2` | `titanic_rf_v2.csv` | §4.5: 300 est., **depth=None**, leaf=2, `max_features=log2` | те же | **0.8305** | **0.77272** | CV↑, LB↓ vs rf v1 |
 
 ### Бустинги (CatBoost / LightGBM / XGBoost) — пока пусто
 
@@ -109,7 +110,7 @@ _Добавь таблицу после первого run._
 - **Fare / выбросы (чеклист §2.5):** EDA — хвост реальный, сырой Fare в **`main` (tree v2)**. **Logreg:** QT CV **0.7890**, Robust/сырой **0.7856**; на LB QT и Robust **0.75358** (= v2); лучший logreg на LB — clip **0.75837** (#19). **Tree:** transform Fare не меняет LB ⭐ **0.77751** (#15–#17). Сабмиты в `submissions/`.
 - **Код QT/Robust только на Fare** убран из `main`/`preprocessing` (LB не дал прироста). Вернуть при необходимости: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b) (`git checkout f252e0b -- config.py preprocessing.py main.py` или cherry-pick).
 - **Корреляция / константы (чеклист §2.3):** константных нет. Без Fare: CV **0.7946**, LB **0.77272**. Без Pclass: CV **0.7957**, LB **0.73923** — **Pclass** на LB бьёт сильнее; обе фичи оставляем.
-- **RF v1 (чеклист §4.5):** те же `depth=5`, `min_samples_leaf=5`, что tree v2 + 100 деревьев. CV **0.8226**, LB **0.77751** (= tree v2). Больше деревьей ≠ лучше LB: базовые деревья **мелкие и похожие**, усреднение мало меняет **ошибки на test**; потолок ~0.78 — фичи/шум. **rf v2:** `max_depth=None` или больше `n_estimators` — проверить, даст ли LB > 0.77751.
+- **RF (чеклист §4.5):** **v1** #9 — 100 est., depth=5, leaf=5, sqrt → CV **0.8226**, LB ⭐ **0.77751**. **v2** #22 — глубже/больше деревьев → CV **0.8305**, LB **0.77272** (хуже v1): на holdout test «раздувание» CV не переносится. Для сабмита лучше **rf v1**-стиль (как tree v2). Гиперы v1 — комментарий в `config.py`.
 - **Идеи на потом:** опц. KNN `metric=manhattan` — не обязательно.
 ## EDA → выводы для пайплайна (черновик)
 

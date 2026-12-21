@@ -41,7 +41,7 @@
     4. 🟢 Решающее дерево (sklearn) *(v1 depth=10, v2 depth=5 + min_samples_leaf=5; лучший LB **v2 0.77751** — journal)*
 
         **Опц. эксперимент (post-pruning):** `DecisionTreeClassifier(ccp_alpha=…)` — cost-complexity стрижка **после** роста. Вариант A: ослабить pre-pruning (`max_depth=None` или выше, чем v2), подобрать `ccp_alpha` по CV (или сетка α). Вариант B: оставить как v2 + ненулевой `ccp_alpha` и посмотреть, режется ли ещё. Сравнить **CV accuracy** и при желании LB с **tree v2**: даёт ли стрижка выигрыш или только pre-pruning хватает.
-    5. 🟡 Random Forest (sklearn) с разными гиперпараметрами *(v1: 100 est., depth=5, leaf=5 — CV **0.8226**, LB **0.77751** = tree v2; второй run с другими гиперами — опц.)*
+    5. 🟢 Random Forest (sklearn) с разными гиперпараметрами *(v1 #9: depth=5, 100 est., CV **0.8226**, LB ⭐ **0.77751**; v2 #22: depth=None, 300 est. — CV **0.8305**, LB **0.77272**; вывод: лучший LB у «мелкого» леса)*
     6. Бустинги
         1. ⚪ CatBoost
         2. ⚪ LightGBM
@@ -97,4 +97,4 @@
 
 ---
 
-*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1**; journal. Ближайшее: опц. rf v2 / фичи / бустинг; README.)*
+*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**; journal. Ближайшее: бустинг §4.6; README.)*

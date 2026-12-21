@@ -30,6 +30,7 @@ def make_model(cfg):
             min_samples_leaf=cfg.RF_MIN_SAMPLES_LEAF,
             max_features=cfg.RF_MAX_FEATURES,
             random_state=cfg.SEED,
+            n_jobs=-1,
         )
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
@@ -82,7 +83,14 @@ def run_cv(cfg, X_train, y_train):
 
 def fit(cfg):
     np.random.seed(cfg.SEED)
-    print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
+    if cfg.MODEL == "rf":
+        print(
+            f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL=rf, "
+            f"n_estimators={cfg.RF_N_ESTIMATORS}, max_depth={cfg.RF_MAX_DEPTH}, "
+            f"min_samples_leaf={cfg.RF_MIN_SAMPLES_LEAF}, max_features={cfg.RF_MAX_FEATURES!r})"
+        )
+    else:
+        print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES

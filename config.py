@@ -41,11 +41,13 @@ KNN_METRIC = "minkowski"
 TREE_MAX_DEPTH = 5
 TREE_MIN_SAMPLES_LEAF = 5
 
-# --- Random Forest (используется при MODEL == "rf") ---
-RF_N_ESTIMATORS = 100
-RF_MAX_DEPTH = 5  # как tree v2 — удобно сравнить с одним деревом
-RF_MIN_SAMPLES_LEAF = 5
-RF_MAX_FEATURES = "sqrt"
+# --- Random Forest (используется при MODEL == "rf"), чеклист §4.5 ---
+# v1 (journal #9): EXPERIMENT_TAG=v1 — n=100, depth=5, leaf=5, max_features=sqrt
+# v2: EXPERIMENT_TAG=v2 — больше деревьев, без лимита depth, leaf=2, max_features=log2
+RF_N_ESTIMATORS = 300
+RF_MAX_DEPTH = None
+RF_MIN_SAMPLES_LEAF = 2
+RF_MAX_FEATURES = "log2"
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
