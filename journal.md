@@ -20,8 +20,7 @@
 - [x] Hold-out vs 5-fold CV (logreg, `VALIDATION_MODE=both`) — чеклист §3
 - [x] Сравнение CV: logreg 5-fold vs 10-fold
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
-- [ ] **§2.5 LB — приоритет:** **logreg + `QuantileTransformer` только Fare** — `config`: `MODEL=logreg`, `FARE_QUANTILE_TRANSFORMER=True`, `EXPERIMENT_TAG=v4_fare_quantile`, `python main.py` → залить сабмит, **LB в таблицу** (CV **0.7890**, лучший среди скейлеров на Fare локально). Сравнить с clip **0.75837** и v2 **0.75358**.
-- [ ] **§2.5 LB (опц.):** logreg + RobustScaler Fare — `titanic_logreg_v4_fare_robust.csv` (#20, CV **0.7856** = v2); если лимит Kaggle.
+- [x] **§2.5:** выбросы Fare в EDA; QT/Robust на logreg — LB **0.75358** (= v2); в `main` сырой Fare. Код эксперимента: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b).
 
 **Фокус на этой неделе (одна строка):**  
 _опц. RF v2 (другие гиперы) / фичи / бустинг; tree `ccp_alpha` — не обязательно_
@@ -54,7 +53,8 @@ _опц. RF v2 (другие гиперы) / фичи / бустинг; tree `cc
 | 14 | 20.12 | Titanic | `titanic_logreg_v2_cat_ordinal` | `titanic_logreg_v2_cat_ordinal.csv` | §2.4: `CAT_ENCODING=ordinal`; **10-fold** | те же | **0.7856** | **0.75358** | CV и LB = OHE; ordinal не берём |
 | 18 | 20.12 | Titanic | `titanic_logreg_v4_fare_log1p` | `titanic_logreg_v4_fare_log1p.csv` | §2.5: log1p только Fare | те же | **0.7867** | **0.75358** | LB = logreg v2 |
 | 19 | 20.12 | Titanic | `titanic_logreg_v4_fare_clip_p99` | `titanic_logreg_v4_fare_clip_p99.csv` | §2.5: clip p99 только Fare | те же | **0.7867** | **0.75837** | лучший **logreg** на LB (+0.005 vs v2) |
-| 20 | 20.12 | Titanic | `titanic_logreg_v4_fare_robust` | `titanic_logreg_v4_fare_robust.csv` | §2.5: RobustScaler только Fare | те же | **0.7856** | — | CV = v2; LB не заливали (лимит Kaggle) |
+| 20 | 21.12 | Titanic | `titanic_logreg_v4_fare_robust` | `titanic_logreg_v4_fare_robust.csv` | §2.5: RobustScaler только Fare | те же | **0.7856** | **0.75358** | LB = logreg v2; прироста нет |
+| 21 | 21.12 | Titanic | `titanic_logreg_v4_fare_quantile` | `titanic_logreg_v4_fare_quantile.csv` | §2.5: QuantileTransformer только Fare | те же | **0.7890** | **0.75358** | CV↑, LB = v2; clip #19 лучше на LB |
 
 ### KNN (`MODEL=knn`, scaler на num)
 
@@ -106,14 +106,11 @@ _Добавь таблицу после первого run._
 - **Валидация (чеклист §3):** `logreg v2`: hold-out **0.7709** vs **10-fold** CV **0.7856** (`SEED=42`, `test_size=0.2`). Раньше `logreg v1` + `both`: holdout **0.7709**, **5-fold** **0.7857** — картина та же. Hold-out чуть ниже среднего CV; одним split можно недооценить/переоценить. **CV / holdout** — только консоль и журнал; **submission** пишется каждый run на full train. LB от `VALIDATION_MODE` не зависит.  
 - **KNN гиперы (чеклист §4.3):** k=5/15; uniform (v1/v2) vs **distance** (v3). Лучший KNN: **v2 uniform** LB 0.76076; distance сильно просел на LB при том же CV.  
 - **Категории (чеклист §2.4):** tree ordinal CV **0.8047**, LB **0.77751** (= tree v2 OHE). Logreg OHE/ordinal: CV **0.7856**, LB **0.75358** оба — на Kaggle прироста от смены encoding нет; в config **ohe**.
-- **Fare / выбросы (чеклист §2.5):** EDA — хвост реальный. **`main` (tree v2):** `FARE_QUANTILE_TRANSFORMER=False`, сырой Fare. **Logreg CV** (только Fare, 10-fold): **QuantileTransformer uniform 0.7890** > MinMax/clip/log1p **0.7867** > **none / Standard / Robust 0.7856**. LB: clip **0.75837** (#19); **QT на LB — to-do**. **Tree:** любой transform Fare ≈ CV **0.8047**, LB **0.77751**. Якорь соревнования — **tree v2** ⭐.
-- **Robust vs QT (конспект d.2.16):** «золотая середина» = **общий дефолт** (устойчивее Standard, мягче QT, **линейность** сохраняет) + в конспекте «не гадай — GridSearchCV». На **Titanic logreg + один скошенный Fare** жёсткий хвост ломает **линейную** шкалу сильнее, чем спасает IQR → **QT по рангам** выиграл по **CV**; это не отменяет Robust как старт для **всех num** / KNN / без перебора.
-- **§2.5 в `main`:** `FARE_QUANTILE_TRANSFORMER` (bool) — sklearn `QuantileTransformer` только на Fare. Ранние clip/log1p/robust — таблица #15–#20 (сабмиты сохранены); отдельный скрипт §2.5 удалён, воспроизведение через `main` + config.
+- **Fare / выбросы (чеклист §2.5):** EDA — хвост реальный, сырой Fare в **`main` (tree v2)**. **Logreg:** QT CV **0.7890**, Robust/сырой **0.7856**; на LB QT и Robust **0.75358** (= v2); лучший logreg на LB — clip **0.75837** (#19). **Tree:** transform Fare не меняет LB ⭐ **0.77751** (#15–#17). Сабмиты в `submissions/`.
+- **Код QT/Robust только на Fare** убран из `main`/`preprocessing` (LB не дал прироста). Вернуть при необходимости: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b) (`git checkout f252e0b -- config.py preprocessing.py main.py` или cherry-pick).
 - **Корреляция / константы (чеклист §2.3):** константных нет. Без Fare: CV **0.7946**, LB **0.77272**. Без Pclass: CV **0.7957**, LB **0.73923** — **Pclass** на LB бьёт сильнее; обе фичи оставляем.
 - **RF v1 (чеклист §4.5):** те же `depth=5`, `min_samples_leaf=5`, что tree v2 + 100 деревьев. CV **0.8226**, LB **0.77751** (= tree v2). Больше деревьей ≠ лучше LB: базовые деревья **мелкие и похожие**, усреднение мало меняет **ошибки на test**; потолок ~0.78 — фичи/шум. **rf v2:** `max_depth=None` или больше `n_estimators` — проверить, даст ли LB > 0.77751.
 - **Идеи на потом:** опц. KNN `metric=manhattan` — не обязательно.
-- **Напоминание:** см. to-do — **robust** и **QuantileTransformer** на LB; сравнить с clip **0.75837**.
-
 ## EDA → выводы для пайплайна (черновик)
 
 Сюда можно копировать из `EDA.ipynb`, когда готов список. Потом перенесёшь в код/config.

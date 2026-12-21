@@ -19,7 +19,7 @@
     2. 🟢 Нормализовать данные, если потребуется *(StandardScaler на num только при `MODEL=knn`; logreg/dummy без scaler — см. journal, препроцессинг)*
     3. 🟢 Проверить наличие константных и скорелированных фичей *(константных нет; tree v2 0.8047 vs без Fare 0.7946 / без Pclass 0.7957 — обе оставляем; `DROP_FEATURES` в config)*
     4. 🟢 Обработать категориальные фичи для моделей, которым это требуется, попробовать разные способы *(OHE — база; ordinal tree v2 CV **0.8047** = OHE → в config **ohe**; `CAT_ENCODING`)*
-    5. 🟢 Изучить выбросы *(EDA Fare: хвост правдоподобный; до/после в journal #15–#20 + EDA §2.5; logreg CV: QT на Fare **0.7890** vs сырой **0.7856**; `main`: tree v2 сырой Fare, опц. `FARE_QUANTILE_TRANSFORMER` для logreg; QT LB — to-do)*
+    5. 🟢 Изучить выбросы *(EDA Fare; journal #15–#21; logreg QT/Robust LB **0.75358** = v2; `main` — сырой Fare; код QT/Robust в [commit f252e0b](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b))*
 
     **Сравнивайте метрику до и после**
 

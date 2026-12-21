@@ -82,12 +82,7 @@ def run_cv(cfg, X_train, y_train):
 
 def fit(cfg):
     np.random.seed(cfg.SEED)
-    print(
-        f"Experiment: {cfg.EXPERIMENT_NAME} "
-        f"(MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING}, "
-        f"FARE_QUANTILE_TRANSFORMER={cfg.FARE_QUANTILE_TRANSFORMER}, "
-        f"FARE_ROBUST_TRANSFORMER={cfg.FARE_ROBUST_TRANSFORMER})"
-    )
+    print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
