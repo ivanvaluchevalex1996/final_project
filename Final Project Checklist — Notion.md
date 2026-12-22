@@ -67,7 +67,7 @@
     1. ⚪ Усреднение
     2. ⚪ Voting
     3. ⚪ Stacking через линейную регрессию и Ridge
-7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal: **лучший LB 0.77751** — tree_v2 и rf_v1)*
+7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal: **лучший LB 0.77751** — tree_v2, rf_v1, gbm_v1)*
 
 **Чеклист для сдачи**
 
@@ -97,4 +97,4 @@
 
 ---
 
-*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**; journal. Ближайшее: бустинг §4.6; README.)*
+*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**, sklearn GBM LB 0.77751; journal. Ближайшее: CatBoost/LGBM/XGB §4.6; README.)*

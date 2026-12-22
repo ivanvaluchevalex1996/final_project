@@ -22,11 +22,11 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v2"  # tree v2; §2.4: меняй CAT_ENCODING + tag для сравнения
+EXPERIMENT_TAG = "v1"  # первый прогон sklearn GBM; §2.4: меняй CAT_ENCODING + tag для сравнения
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree" | "rf"
-MODEL = "tree"
+# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm"
+MODEL = "gbm"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
@@ -48,6 +48,14 @@ RF_N_ESTIMATORS = 300
 RF_MAX_DEPTH = None
 RF_MIN_SAMPLES_LEAF = 2
 RF_MAX_FEATURES = "log2"
+
+# --- Gradient Boosting (используется при MODEL == "gbm"), sklearn; чеклист §4.6 — CatBoost/LGBM/XGB ---
+# Старт ближе к sklearn/теории бустинга: мелкие деревья, не копия rf v2.
+GBM_N_ESTIMATORS = 300  # верхняя граница; early stop может остановить раньше
+GBM_LEARNING_RATE = 0.1
+GBM_MAX_DEPTH = 3
+GBM_MIN_SAMPLES_LEAF = 5
+GBM_MAX_FEATURES = None  # на каждом сплите все признаки; log2 — приём леса
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне

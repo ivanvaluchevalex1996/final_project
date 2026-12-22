@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from preprocessing import make_preprocess
 from utils import report_feature_diagnostics
 
@@ -31,6 +31,16 @@ def make_model(cfg):
             max_features=cfg.RF_MAX_FEATURES,
             random_state=cfg.SEED,
             n_jobs=-1,
+        )
+    if cfg.MODEL == "gbm":
+        return GradientBoostingClassifier(
+            n_estimators=cfg.GBM_N_ESTIMATORS,
+            learning_rate=cfg.GBM_LEARNING_RATE,
+            max_depth=cfg.GBM_MAX_DEPTH,
+            min_samples_leaf=cfg.GBM_MIN_SAMPLES_LEAF,
+            max_features=cfg.GBM_MAX_FEATURES,
+            random_state=cfg.SEED,
+            n_iter_no_change=10,
         )
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 

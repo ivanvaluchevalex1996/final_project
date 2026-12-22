@@ -23,7 +23,7 @@
 - [x] **§2.5:** выбросы Fare в EDA; QT/Robust на logreg — LB **0.75358** (= v2); в `main` сырой Fare. Код эксперимента: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b).
 
 **Фокус на этой неделе (одна строка):**  
-_бустинги (§4.6); якорь LB — tree / **rf v1** ⭐ **0.77751**_
+_CatBoost / LGBM / XGB (§4.6); якорь LB ⭐ **0.77751** — tree v2, rf v1, **gbm v1**_
 
 ---
 
@@ -33,7 +33,7 @@ _бустинги (§4.6); якорь LB — tree / **rf v1** ⭐ **0.77751**_
 
 **experiment** = `{COMPETITION}_{MODEL}_{EXPERIMENT_TAG}`. **#** в таблице — сквозной номер run (для ссылок); при добавлении увеличивай.
 
-**Сводка LB (Titanic):** ⭐ **0.77751** — `tree_v2` (основной сабмит), `rf_v1`, `tree_v3_cat_ordinal` (LB тот же); logreg **0.75358**; лучший KNN **0.76076** (v2).
+**Сводка LB (Titanic):** ⭐ **0.77751** — `tree_v2` (основной сабмит), `rf_v1`, `gbm_v1`, `tree_v3_cat_ordinal` (LB тот же); logreg **0.75358**; лучший KNN **0.76076** (v2).
 
 **⭐** в колонке LB — лучший public score на соревновании на данный момент.
 
@@ -84,9 +84,11 @@ _бустинги (§4.6); якорь LB — tree / **rf v1** ⭐ **0.77751**_
 | 9 | 19.12 | Titanic | `titanic_rf_v1` | `titanic_rf_v1.csv` | 100 est., depth=5, leaf=5, `max_features=sqrt` | те же | **0.8226** | ⭐ **0.77751** | CV↑, LB = tree v2 |
 | 22 | 21.12 | Titanic | `titanic_rf_v2` | `titanic_rf_v2.csv` | §4.5: 300 est., **depth=None**, leaf=2, `max_features=log2` | те же | **0.8305** | **0.77272** | CV↑, LB↓ vs rf v1 |
 
-### Бустинги (CatBoost / LightGBM / XGBoost) — пока пусто
+### Бустинги (sklearn GBM / CatBoost / LightGBM / XGBoost)
 
-_Добавь таблицу с теми же колонками после первого run._
+| # | дата | сорев | experiment | файл сабмита | гипотеза / что изменил | фичи | CV | LB | комментарий |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 23 | 22.12 | Titanic | `titanic_gbm_v1` | `titanic_gbm_v1.csv` | sklearn GBM: lr=0.1, depth=3, leaf=5, max_features=None, до 300 est., early stop `n_iter_no_change=10` | те же | **0.8249** | ⭐ **0.77751** | CV↑ vs tree; LB = tree v2 / rf v1; черновик depth=None CV 0.8092 удалён; §4.6 ещё CatBoost/LGBM/XGB |
 
 ### Нейросеть (DNN / MLP) — пока пусто
 
@@ -111,6 +113,7 @@ _Добавь таблицу после первого run._
 - **Код QT/Robust только на Fare** убран из `main`/`preprocessing` (LB не дал прироста). Вернуть при необходимости: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b) (`git checkout f252e0b -- config.py preprocessing.py main.py` или cherry-pick).
 - **Корреляция / константы (чеклист §2.3):** константных нет. Без Fare: CV **0.7946**, LB **0.77272**. Без Pclass: CV **0.7957**, LB **0.73923** — **Pclass** на LB бьёт сильнее; обе фичи оставляем.
 - **RF (чеклист §4.5):** **v1** #9 — 100 est., depth=5, leaf=5, sqrt → CV **0.8226**, LB ⭐ **0.77751**. **v2** #22 — глубже/больше деревьев → CV **0.8305**, LB **0.77272** (хуже v1): на holdout test «раздувание» CV не переносится. Для сабмита лучше **rf v1**-стиль (как tree v2). Гиперы v1 — комментарий в `config.py`.
+- **Sklearn GBM (#23):** lr=0.1, depth=3, leaf=5 → CV **0.8249**, LB ⭐ **0.77751** (= tree v2 / rf v1). Учебный бустинг; чеклист §4.6 всё ещё CatBoost / LGBM / XGB.
 - **Идеи на потом:** опц. KNN `metric=manhattan` — не обязательно.
 ## EDA → выводы для пайплайна (черновик)
 
