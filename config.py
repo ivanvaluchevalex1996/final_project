@@ -22,11 +22,11 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v1"  # первый прогон sklearn GBM; §2.4: меняй CAT_ENCODING + tag для сравнения
+EXPERIMENT_TAG = "v3"  # текущий якорь LB: catboost v3 (простой fit + eval_fraction)
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm"
-MODEL = "gbm"
+# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm" | "catboost"
+MODEL = "lgbm"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
 SUBMISSION_PATH = SUBMISSION_DIR / f"{EXPERIMENT_NAME}.csv"
@@ -49,13 +49,24 @@ RF_MAX_DEPTH = None
 RF_MIN_SAMPLES_LEAF = 2
 RF_MAX_FEATURES = "log2"
 
-# --- Gradient Boosting (используется при MODEL == "gbm"), sklearn; чеклист §4.6 — CatBoost/LGBM/XGB ---
+# --- Gradient Boosting (используется при MODEL == "gbm"), sklearn; чеклист §4.6 — CatBoost ---
 # Старт ближе к sklearn/теории бустинга: мелкие деревья, не копия rf v2.
 GBM_N_ESTIMATORS = 300  # верхняя граница; early stop может остановить раньше
 GBM_LEARNING_RATE = 0.1
 GBM_MAX_DEPTH = 3
 GBM_MIN_SAMPLES_LEAF = 5
 GBM_MAX_FEATURES = None  # на каждом сплите все признаки; log2 — приём леса
+
+# --- CatBoost (используется при MODEL == "catboost"), чеклист §4.6 ---
+# v1: iterations=300, lr=0.1, depth=4 → CV 0.8316, LB 0.77272
+# v2: мельче деревья, меньший lr; ES + refit full train → CV 0.8181, LB 0.78229
+# v3: те же гиперы, простой pipeline.fit + eval_fraction → CV 0.8182, LB 0.78468
+# eval_fraction: CatBoost сам отрезает долю train под early stopping, обычный pipeline.fit
+CATBOOST_ITERATIONS = 500
+CATBOOST_LEARNING_RATE = 0.05
+CATBOOST_DEPTH = 3
+CATBOOST_EARLY_STOPPING_ROUNDS = 30
+CATBOOST_EVAL_FRACTION = 0.2
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне

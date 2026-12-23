@@ -41,9 +41,9 @@
     4. 🟢 Решающее дерево (sklearn) *(v1 depth=10, v2 depth=5 + min_samples_leaf=5; лучший LB **v2 0.77751** — journal)*
 
         **Опц. эксперимент (post-pruning):** `DecisionTreeClassifier(ccp_alpha=…)` — cost-complexity стрижка **после** роста. Вариант A: ослабить pre-pruning (`max_depth=None` или выше, чем v2), подобрать `ccp_alpha` по CV (или сетка α). Вариант B: оставить как v2 + ненулевой `ccp_alpha` и посмотреть, режется ли ещё. Сравнить **CV accuracy** и при желании LB с **tree v2**: даёт ли стрижка выигрыш или только pre-pruning хватает.
-    5. 🟢 Random Forest (sklearn) с разными гиперпараметрами *(v1 #9: depth=5, 100 est., CV **0.8226**, LB ⭐ **0.77751**; v2 #22: depth=None, 300 est. — CV **0.8305**, LB **0.77272**; вывод: лучший LB у «мелкого» леса)*
+    5. 🟢 Random Forest (sklearn) с разными гиперпараметрами *(v1 #9: depth=5, 100 est., CV **0.8226**, LB **0.77751**; v2 #22: depth=None, 300 est. — CV **0.8305**, LB **0.77272**; вывод: лучший LB у «мелкого» леса)*
     6. Бустинги
-        1. ⚪ CatBoost
+        1. 🟡 CatBoost *(v1: CV **0.8316**, LB **0.77272**; v2: CV **0.8181**, LB **0.78229**; v3: простой fit + eval_fraction → CV **0.8182**, LB ⭐ **0.78468**; лучший LB Titanic)*
         2. ⚪ LightGBM
         3. ⚪ XGBoost
 
@@ -67,7 +67,7 @@
     1. ⚪ Усреднение
     2. ⚪ Voting
     3. ⚪ Stacking через линейную регрессию и Ridge
-7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal: **лучший LB 0.77751** — tree_v2, rf_v1, gbm_v1)*
+7. 🟡 И не забудьте куда нибудь сложить все результаты и сравнить в конце *(journal: **лучший LB 0.78468** — catboost_v3; прежние якоря 0.78229 catboost_v2 и 0.77751 — tree_v2, rf_v1, gbm_v1)*
 
 **Чеклист для сдачи**
 
@@ -97,4 +97,4 @@
 
 ---
 
-*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**, sklearn GBM LB 0.77751; journal. Ближайшее: CatBoost/LGBM/XGB §4.6; README.)*
+*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**, sklearn GBM LB 0.77751, CatBoost v3 LB ⭐ **0.78468**; journal. Ближайшее: README.)*

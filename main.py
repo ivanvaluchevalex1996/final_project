@@ -9,8 +9,10 @@ from sklearn.metrics import accuracy_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from catboost import CatBoostClassifier
 from preprocessing import make_preprocess
 from utils import report_feature_diagnostics
+from lightgbm import LGBMClassifier
 
 
 def make_model(cfg):
@@ -41,6 +43,17 @@ def make_model(cfg):
             max_features=cfg.GBM_MAX_FEATURES,
             random_state=cfg.SEED,
             n_iter_no_change=10,
+        )
+    if cfg.MODEL == "catboost":
+        return CatBoostClassifier(
+            iterations=cfg.CATBOOST_ITERATIONS,
+            learning_rate=cfg.CATBOOST_LEARNING_RATE,
+            depth=cfg.CATBOOST_DEPTH,
+            eval_fraction=cfg.CATBOOST_EVAL_FRACTION,
+            early_stopping_rounds=cfg.CATBOOST_EARLY_STOPPING_ROUNDS,
+            random_seed=cfg.SEED,
+            verbose=False,
+            allow_writing_files=False,
         )
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
@@ -98,6 +111,13 @@ def fit(cfg):
             f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL=rf, "
             f"n_estimators={cfg.RF_N_ESTIMATORS}, max_depth={cfg.RF_MAX_DEPTH}, "
             f"min_samples_leaf={cfg.RF_MIN_SAMPLES_LEAF}, max_features={cfg.RF_MAX_FEATURES!r})"
+        )
+    elif cfg.MODEL == "catboost":
+        print(
+            f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL=catboost, "
+            f"iterations={cfg.CATBOOST_ITERATIONS}, lr={cfg.CATBOOST_LEARNING_RATE}, "
+            f"depth={cfg.CATBOOST_DEPTH}, es_rounds={cfg.CATBOOST_EARLY_STOPPING_ROUNDS}, "
+            f"eval_fraction={cfg.CATBOOST_EVAL_FRACTION}, CAT_ENCODING={cfg.CAT_ENCODING})"
         )
     else:
         print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
