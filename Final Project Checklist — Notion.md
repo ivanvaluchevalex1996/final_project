@@ -44,7 +44,7 @@
     5. 🟢 Random Forest (sklearn) с разными гиперпараметрами *(v1 #9: depth=5, 100 est., CV **0.8226**, LB **0.77751**; v2 #22: depth=None, 300 est. — CV **0.8305**, LB **0.77272**; вывод: лучший LB у «мелкого» леса)*
     6. Бустинги
         1. 🟡 CatBoost *(v1: CV **0.8316**, LB **0.77272**; v2: CV **0.8181**, LB **0.78229**; v3: простой fit + eval_fraction → CV **0.8182**, LB ⭐ **0.78468**; лучший LB Titanic)*
-        2. ⚪ LightGBM
+        2. 🟡 LightGBM *(v3: `train_pipeline` + inner val ES; CV **0.8148**; `titanic_lgbm_v3.csv`; LB — после сабмита, Kaggle 24.12)*
         3. ⚪ XGBoost
 
         **Обучить каждый и попробовать как можно больше параметров, описание которых можно найти в документации**
@@ -89,7 +89,7 @@
 
 7. ⚪ Построена хотя бы 1 DL-модель для каждой соревы
 
-8. ⚪ Построено как минимум по 2 разных бустинга для задачи
+8. 🟡 Построено как минимум по 2 разных бустинга для задачи *(CatBoost LB ⭐ **0.78468**; LightGBM v3 в коде + CV, LB ждёт Kaggle)*
 
 9. 🟢 Построен бейзлайн (линрег/knn/логрег или просто правило), с которым сравниваются остальные архитектуры *(dummy + logreg: baseline_simple.ipynb и main через cfg.MODEL / make_model)*
 
@@ -97,4 +97,4 @@
 
 ---
 
-*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**, sklearn GBM LB 0.77751, CatBoost v3 LB ⭐ **0.78468**; journal. Ближайшее: README.)*
+*(Локально: Titanic → House Prices. Сделано: KNN, tree, **rf v1+v2**, sklearn GBM LB 0.77751, CatBoost v3 LB ⭐ **0.78468**, LightGBM v3 CV 0.8148 (LB позже); journal. Ближайшее: LB lgbm, README.)*

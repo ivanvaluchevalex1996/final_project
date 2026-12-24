@@ -12,7 +12,7 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from catboost import CatBoostClassifier
 from preprocessing import make_preprocess
 from utils import report_feature_diagnostics
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier, early_stopping
 
 
 def make_model(cfg):
@@ -55,6 +55,18 @@ def make_model(cfg):
             verbose=False,
             allow_writing_files=False,
         )
+    if cfg.MODEL == "lgbm":
+        return LGBMClassifier(
+            n_estimators=cfg.LGBM_N_ESTIMATORS,
+            learning_rate=cfg.LGBM_LEARNING_RATE,
+            max_depth=cfg.LGBM_MAX_DEPTH,
+            num_leaves=cfg.LGBM_NUM_LEAVES,
+            min_child_samples=cfg.LGBM_MIN_CHILD_SAMPLES,
+            random_state=cfg.SEED,
+            n_jobs=-1,
+            verbose=-1,
+        )
+
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
 
@@ -68,6 +80,64 @@ def build_pipeline(cfg):
     )
 
 
+def split_lgbm_inner_val(cfg, X, y):
+    """
+    Внутренний val (А) для early stopping внутри одного fit.
+    X, y — train-часть фолда CV / holdout / весь train для сабмита.
+    Верни X_fit, X_es, y_fit, y_es (stratify по y; доля es — cfg.LGBM_ES_VAL_SIZE).
+    """
+    X_fit, X_es, y_fit, y_es = train_test_split(
+        X,
+        y,
+        test_size=cfg.LGBM_ES_VAL_SIZE,
+        random_state=cfg.SEED,
+        stratify=y
+    )
+    return (X_fit, X_es, y_fit, y_es)
+
+
+def fit_lgbm_with_early_stop(cfg, X, y):
+    """
+    LightGBM: нет eval_fraction — отрезать inner val, препроцесс, model.fit(..., eval_X, eval_y, callbacks).
+    
+    1. split_lgbm_inner_val(cfg, X, y)
+    2. pipeline = build_pipeline(cfg); prep + model
+    3. prep.fit_transform(X_fit, y_fit); prep.transform(X_es)
+    4. model.fit(..., eval_X=..., eval_y=..., early_stopping, ...)
+    5. return pipeline (для predict на внешнем val / test)
+    """
+
+
+    X_fit, X_es, y_fit, y_es = split_lgbm_inner_val(cfg, X, y)
+    pipeline = build_pipeline(cfg)
+    prep = pipeline.named_steps["preprocess"]
+    model = pipeline.named_steps["model"]
+
+    X_fit = prep.fit_transform(X_fit, y_fit)
+    X_es = prep.transform(X_es)
+    model.fit(
+        X_fit,
+        y_fit,
+        eval_set=[(X_es, y_es)],
+        callbacks=[early_stopping(cfg.LGBM_EARLY_STOPPING_ROUNDS)],
+    )
+    return pipeline
+
+
+
+def train_pipeline(cfg, X, y):
+    """
+    CatBoost и остальное: обычный pipeline.fit.
+    LGBM: fit_lgbm_with_early_stop (inner val только для стопа, не CV-val фолда).
+    """
+    
+    if cfg.MODEL == "lgbm":
+        return fit_lgbm_with_early_stop(cfg, X, y)
+    pipeline = build_pipeline(cfg)
+    pipeline.fit(X, y)
+    return pipeline
+
+
 def run_holdout(cfg, X_train, y_train):
     """Одно stratified разбиение train/val на train (оценка, не сабмит)."""
     X_tr, X_val, y_tr, y_val = train_test_split(
@@ -77,8 +147,7 @@ def run_holdout(cfg, X_train, y_train):
         random_state=cfg.SEED,
         stratify=y_train,
     )
-    pipeline = build_pipeline(cfg)
-    pipeline.fit(X_tr, y_tr)
+    pipeline = train_pipeline(cfg, X_tr, y_tr)
     preds = pipeline.predict(X_val)
     return accuracy_score(y_val, preds)
 
@@ -95,8 +164,7 @@ def run_cv(cfg, X_train, y_train):
     for fold, (tr_idx, val_idx) in enumerate(cv.split(X_train, y_train)):
         X_tr, X_val = X_train.iloc[tr_idx], X_train.iloc[val_idx]
         y_tr, y_val = y_train.iloc[tr_idx], y_train.iloc[val_idx]
-        pipeline = build_pipeline(cfg)
-        pipeline.fit(X_tr, y_tr)
+        pipeline = train_pipeline(cfg, X_tr, y_tr)
         preds = pipeline.predict(X_val)
         score = accuracy_score(y_val, preds)
         scores.append(score)
@@ -106,21 +174,7 @@ def run_cv(cfg, X_train, y_train):
 
 def fit(cfg):
     np.random.seed(cfg.SEED)
-    if cfg.MODEL == "rf":
-        print(
-            f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL=rf, "
-            f"n_estimators={cfg.RF_N_ESTIMATORS}, max_depth={cfg.RF_MAX_DEPTH}, "
-            f"min_samples_leaf={cfg.RF_MIN_SAMPLES_LEAF}, max_features={cfg.RF_MAX_FEATURES!r})"
-        )
-    elif cfg.MODEL == "catboost":
-        print(
-            f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL=catboost, "
-            f"iterations={cfg.CATBOOST_ITERATIONS}, lr={cfg.CATBOOST_LEARNING_RATE}, "
-            f"depth={cfg.CATBOOST_DEPTH}, es_rounds={cfg.CATBOOST_EARLY_STOPPING_ROUNDS}, "
-            f"eval_fraction={cfg.CATBOOST_EVAL_FRACTION}, CAT_ENCODING={cfg.CAT_ENCODING})"
-        )
-    else:
-        print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL}, CAT_ENCODING={cfg.CAT_ENCODING})")
+    print(f"Experiment: {cfg.EXPERIMENT_NAME} (MODEL={cfg.MODEL})")
     train = pd.read_csv(cfg.TRAIN_PATH)
     train["Alone"] = (train["SibSp"] + train["Parch"] == 0).astype(int)
     feature_cols = cfg.NUMERIC_FEATURES + cfg.CATEGORICAL_FEATURES
@@ -150,8 +204,7 @@ def fit(cfg):
 
     # Kaggle: новый pipeline (модели hold-out/CV выше не переиспользуем).
     # fit на всём train.csv; predict только на test.csv → submission.
-    pipeline = build_pipeline(cfg)
-    pipeline.fit(X_train, y_train)
+    pipeline = train_pipeline(cfg, X_train, y_train)
 
     test = pd.read_csv(cfg.TEST_PATH)
     test["Alone"] = (test["SibSp"] + test["Parch"] == 0).astype(int)

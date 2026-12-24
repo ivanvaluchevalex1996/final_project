@@ -21,11 +21,12 @@
 - [x] KNN: `weights=distance` → v3 (LB хуже v2)
 - [x] Hold-out vs 5-fold CV (logreg, `VALIDATION_MODE=both`) — чеклист §3
 - [x] Сравнение CV: logreg 5-fold vs 10-fold
+- [ ] **Kaggle LB:** загрузить `submissions/titanic_lgbm_v3.csv` (#27), дописать LB в таблицу — **сделать позже** (сайт недоступен, 24.12)
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
 - [x] **§2.5:** выбросы Fare в EDA; QT/Robust на logreg — LB **0.75358** (= v2); в `main` сырой Fare. Код эксперимента: [commit `f252e0b`](https://github.com/ivanvaluchevalex1996/final_project/commit/f252e0b).
 
 **Фокус на этой неделе (одна строка):**  
-_§4.6 CatBoost; якорь ⭐ **0.78468** — **catboost v3**_
+_§4.6 LightGBM v3 — сабмит `titanic_lgbm_v3.csv`; якорь LB ⭐ **0.78468** (catboost v3)_
 
 ---
 
@@ -95,6 +96,12 @@ _§4.6 CatBoost; якорь ⭐ **0.78468** — **catboost v3**_
 | 25 | 22.12 | Titanic | `titanic_catboost_v2` | `titanic_catboost_v2.csv` | CatBoost слабее v1: depth=3, lr=0.05, max 500 iter, ES 30 на внутреннем 20% val; сабмит — refit full train, **38** деревьев | те же | **0.8181** | **0.78229** | CV↓ vs v1, LB↑ vs v1 и vs якорь 0.77751; слабая модель + ES сработали на Kaggle |
 | 26 | 22.12 | Titanic | `titanic_catboost_v3` | `titanic_catboost_v3.csv` | те же гиперы что v2; простой `pipeline.fit` + `eval_fraction=0.2`, без refit на всём train; сабмит **65** деревьев | те же | **0.8182** | ⭐ **0.78468** | CV ≈ v2; CSV ≠ v2 на **35 / 418**; LB выше v2 на ~1 пассажира |
 
+### LightGBM (`MODEL=lgbm`)
+
+| # | дата | сорев | experiment | файл сабмита | гипотеза / что изменил | фичи | CV | LB | комментарий |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 27 | 24.12 | Titanic | `titanic_lgbm_v3` | `titanic_lgbm_v3.csv` | depth=3, leaves=7, lr=0.05, max 500 est., ES 30; **inner val 20%** через `train_pipeline` / `fit_lgbm_with_early_stop`; prep только на `X_fit` | те же | **0.8148** (10-fold) | **—** (LB позже) | CSV готов; Kaggle не работал 24.12 → сабмит на лидерборд отложен; сравнить с ⭐ catboost v3 **0.78468** |
+
 ### Нейросеть (DNN / MLP) — пока пусто
 
 _Добавь таблицу после первого run._
@@ -122,6 +129,7 @@ _Добавь таблицу после первого run._
 - **CatBoost (#24):** v1 iterations=300, lr=0.1, depth=4, OHE → CV **0.8316**, LB **0.77272**. CV лучше gbm/rf, LB как rf v2 — снова CV не переносится на Kaggle.
 - **CatBoost (#25):** v2 depth=3, lr=0.05, ES → CV **0.8181**, сабмит **38** деревьев, LB **0.78229**. CV ниже v1, LB выше: для Titanic слабее + early stop важнее, чем максимум CV. CV v2 не сравнивать в лоб с v1: на фолде модель учится на 80% (остальное — val для early stop).
 - **CatBoost (#26):** v3 — те же гиперы, простой fit + `eval_fraction`, без refit full train → CV **0.8182**, сабмит **65** деревьев, LB ⭐ **0.78468**. CV ≈ v2, CSV ≠ v2 на 35 пассажиров; на LB упрощённый протокол чуть лучше. Новый якорь сабмита.
+- **LightGBM (#27):** v3 — `train_pipeline`, inner val + ES; **10-fold CV 0.8148** (как старый v1); файл `submissions/titanic_lgbm_v3.csv`, ES ~40 деревьев на full train. **LB не снят:** Kaggle был недоступен (24.12) — загрузить сабмит и дописать score в таблицу, когда сайт оживёт.
 - **CatBoost, нативные категории (гипотеза, ещё не тестировали):** сейчас Pipeline делает imputer + OHE, CatBoost видит только числа и `cat_features` не передаём. Документация CatBoost: OHE на препроцессинге не делать, категории отдать модели. Проверить отдельно: сырые `Sex` / `Embarked` (строки, пропуски → `"missing"`), `cat_features`, без OHE; те же гиперы что v3; сравнить CV и LB с якорем **0.78468**. `Alone` и выбор колонок оставить. Imputer для CatBoost не обязателен (сам обрабатывает NaN в числах).
 - **Идеи на потом:** опц. KNN `metric=manhattan` — не обязательно; CatBoost без OHE, нативные `Sex`/`Embarked`.
 ## EDA → выводы для пайплайна (черновик)

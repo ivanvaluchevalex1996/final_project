@@ -1,3 +1,5 @@
+# Установка (из папки проекта, лучше в venv):
+#   pip install -r requirements.txt
 # EDA и пайплайн (дополняй по мере экспериментов)
 pandas
 matplotlib

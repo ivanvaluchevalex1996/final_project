@@ -22,10 +22,10 @@ SUBMISSION_DIR = Path("submissions")
 # --- эксперимент (имя сабмита) ---
 # Меняешь MODEL и/или EXPERIMENT_TAG — имя файла пересчитается само.
 COMPETITION = "titanic"
-EXPERIMENT_TAG = "v3"  # текущий якорь LB: catboost v3 (простой fit + eval_fraction)
+EXPERIMENT_TAG = "v3"  # LGBM: inner val 20% + train_pipeline / fit_lgbm_with_early_stop (§4.6)
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm" | "catboost"
+# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm" | "catboost" | "lgbm"
 MODEL = "lgbm"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
@@ -67,6 +67,17 @@ CATBOOST_LEARNING_RATE = 0.05
 CATBOOST_DEPTH = 3
 CATBOOST_EARLY_STOPPING_ROUNDS = 30
 CATBOOST_EVAL_FRACTION = 0.2
+
+# --- LightGBM (используется при MODEL == "lgbm"), чеклист §4.6 ---
+# v1: depth=3, leaves=7, lr=0.05; inner val 20% + early stopping → ~40 деревьев, CV 0.8148, LB 0.77751
+# У LGBM нет eval_fraction: val для early stopping отдаёшь в fit сам (train_test_split + eval_X/eval_y).
+LGBM_N_ESTIMATORS = 500
+LGBM_LEARNING_RATE = 0.05
+LGBM_MAX_DEPTH = 3
+LGBM_NUM_LEAVES = 7
+LGBM_MIN_CHILD_SAMPLES = 5
+LGBM_EARLY_STOPPING_ROUNDS = 30
+LGBM_ES_VAL_SIZE = 0.2
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
