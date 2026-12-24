@@ -215,16 +215,17 @@ def fit(cfg):
     y_train = train[cfg.TARGET]
 
     mode = cfg.VALIDATION_MODE
-    if mode not in ("cv", "holdout", "both"):
-        raise ValueError(f"Unknown VALIDATION_MODE: {mode!r}")
+    if mode not in ("cv", "holdout"):
+        raise ValueError(
+            f"Unknown VALIDATION_MODE: {mode!r}. Допустимо: 'cv' или 'holdout'."
+        )
 
-    if mode in ("holdout", "both"):
+    if mode == "holdout":
         holdout_score = run_holdout(cfg, X_train, y_train)
         print(
             f"Hold-out accuracy (test_size={cfg.HOLDOUT_TEST_SIZE}): {holdout_score:.4f}"
         )
-
-    if mode in ("cv", "both"):
+    else:
         scores = run_cv(cfg, X_train, y_train)
         print(f"CV mean ({cfg.N_FOLDS}-fold): {sum(scores) / len(scores):.4f}")
 

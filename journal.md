@@ -19,7 +19,7 @@
 - [x] KNN в `main` + scaler; CV и LB
 - [x] KNN: `k=15` → `titanic_knn_v2` (CV/LB в таблице)
 - [x] KNN: `weights=distance` → v3 (LB хуже v2)
-- [x] Hold-out vs 5-fold CV (logreg, `VALIDATION_MODE=both`) — чеклист §3
+- [x] Hold-out vs 5-fold CV (logreg, отдельные прогоны) — чеклист §3
 - [x] Сравнение CV: logreg 5-fold vs 10-fold
 - [ ] **Kaggle LB:** загрузить `titanic_lgbm_v3.csv` (#27) и `titanic_xgb_v1.csv` (#28), дописать LB — **позже** (сайт недоступен, 24.12)
 - [ ] …дальше по [чеклисту](./Final%20Project%20Checklist%20—%20Notion.md)
@@ -50,7 +50,7 @@ _§4.6 LGBM v3 CV **0.8148**, XGB v1 CV **0.8170** — сабмиты готов
 
 | # | дата | сорев | experiment | файл сабмита | гипотеза / что изменил | фичи | CV | LB | комментарий |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 18.12 | Titanic | `titanic_logreg_v1` | `titanic_baseline_v1.csv` | imputer+OHE, Alone; `both`: holdout + **5-fold** | те же | holdout **0.7709**, CV **0.7857** (5-fold) | **0.75358** | первый logreg; LB ≈ CV −0.03 |
+| 2 | 18.12 | Titanic | `titanic_logreg_v1` | `titanic_baseline_v1.csv` | imputer+OHE, Alone; holdout + **5-fold** (два прогона) | те же | holdout **0.7709**, CV **0.7857** (5-fold) | **0.75358** | первый logreg; LB ≈ CV −0.03 |
 | 4 | 18.12 | Titanic | `titanic_logreg_v2` | `titanic_logreg_v2.csv` | **10-fold** + holdout 20% (разные `VALIDATION_MODE`) | те же | holdout **0.7709**, CV **0.7856** (10-fold) | **0.75358** | сабмит один; LB не зависит от режима валидации |
 | 13 | 20.12 | Titanic | `titanic_logreg_v2_cat_ohe` | `titanic_logreg_v2_cat_ohe.csv` | §2.4: `CAT_ENCODING=ohe`; **10-fold** | те же | **0.7856** | **0.75358** | = logreg v2 |
 | 14 | 20.12 | Titanic | `titanic_logreg_v2_cat_ordinal` | `titanic_logreg_v2_cat_ordinal.csv` | §2.4: `CAT_ENCODING=ordinal`; **10-fold** | те же | **0.7856** | **0.75358** | CV и LB = OHE; ordinal не берём |
@@ -124,7 +124,7 @@ _Добавь таблицу после первого run._
 
 - **EDA:**  
 - **Препроцессинг (чеклист §2.2):** **StandardScaler** только в `make_numeric_transformer` при `MODEL=knn` (после imputer: Fare/Age в одном масштабе для расстояний). У **logreg/dummy** — только `SimpleImputer` на num, без scaler; **OHE** на категориях для всех. Отдельный сабмит «до/после scaler» не делали — сравнение по смыслу: knn v1/v2 vs logreg.  
-- **Валидация (чеклист §3):** `logreg v2`: hold-out **0.7709** vs **10-fold** CV **0.7856** (`SEED=42`, `test_size=0.2`). Раньше `logreg v1` + `both`: holdout **0.7709**, **5-fold** **0.7857** — картина та же. Hold-out чуть ниже среднего CV; одним split можно недооценить/переоценить. **CV / holdout** — только консоль и журнал; **submission** пишется каждый run на full train. LB от `VALIDATION_MODE` не зависит.  
+- **Валидация (чеклист §3):** `logreg v2`: hold-out **0.7709** vs **10-fold** CV **0.7856** (`SEED=42`, `test_size=0.2`). У v1 та же картина (**0.7709** / **0.7857**) — сравнивали разными прогонами. Hold-out чуть ниже среднего CV. В config только **`cv`** или **`holdout`** за run. Submission каждый раз на full train; LB от режима не зависит.  
 - **KNN гиперы (чеклист §4.3):** k=5/15; uniform (v1/v2) vs **distance** (v3). Лучший KNN: **v2 uniform** LB 0.76076; distance сильно просел на LB при том же CV.  
 - **Категории (чеклист §2.4):** tree ordinal CV **0.8047**, LB **0.77751** (= tree v2 OHE). Logreg OHE/ordinal: CV **0.7856**, LB **0.75358** оба — на Kaggle прироста от смены encoding нет; в config **ohe**.
 - **Fare / выбросы (чеклист §2.5):** EDA — хвост реальный, сырой Fare в **`main` (tree v2)**. **Logreg:** QT CV **0.7890**, Robust/сырой **0.7856**; на LB QT и Robust **0.75358** (= v2); лучший logreg на LB — clip **0.75837** (#19). **Tree:** transform Fare не меняет LB **0.77751** (#15–#17). Сабмиты в `submissions/`.

@@ -89,9 +89,9 @@ XGB_EARLY_STOPPING_ROUNDS = 30
 XGB_ES_VAL_SIZE = 0.2
 
 # --- валидация ---
-# "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
+# "cv" — StratifiedKFold | "holdout" — один stratified split train/val
 VALIDATION_MODE = "cv"
-N_FOLDS = 10  # для cv / both; минимум 2 (n_splits=1 в sklearn нельзя)
+N_FOLDS = 10  # для VALIDATION_MODE="cv"; минимум 2 (n_splits=1 в sklearn нельзя)
 SHUFFLE = True
 HOLDOUT_TEST_SIZE = 0.2  # доля val при holdout (stratify по TARGET)
 
