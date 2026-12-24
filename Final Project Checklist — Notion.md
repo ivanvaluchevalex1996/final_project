@@ -45,7 +45,7 @@
     6. Бустинги
         1. 🟡 CatBoost *(v1: CV **0.8316**, LB **0.77272**; v2: CV **0.8181**, LB **0.78229**; v3: простой fit + eval_fraction → CV **0.8182**, LB ⭐ **0.78468**; лучший LB Titanic)*
         2. 🟡 LightGBM *(v3: `train_pipeline` + inner val ES; CV **0.8148**; `titanic_lgbm_v3.csv`; LB — после сабмита, Kaggle 24.12)*
-        3. ⚪ XGBoost
+        3. 🟡 XGBoost *(v1: depth=3, lr=0.05, inner val + `fit_xgb_with_early_stop`; CV **0.8170**; `titanic_xgb_v1.csv`; LB — после Kaggle)*
 
         **Обучить каждый и попробовать как можно больше параметров, описание которых можно найти в документации**
 

@@ -13,6 +13,7 @@ from catboost import CatBoostClassifier
 from preprocessing import make_preprocess
 from utils import report_feature_diagnostics
 from lightgbm import LGBMClassifier, early_stopping
+from xgboost import XGBClassifier
 
 
 def make_model(cfg):
@@ -66,6 +67,17 @@ def make_model(cfg):
             n_jobs=-1,
             verbose=-1,
         )
+    if cfg.MODEL == "xgb":
+        return XGBClassifier(
+            n_estimators=cfg.XGB_N_ESTIMATORS,
+            learning_rate=cfg.XGB_LEARNING_RATE,
+            max_depth=cfg.XGB_MAX_DEPTH,
+            min_child_weight=cfg.XGB_MIN_CHILD_WEIGHT,
+            early_stopping_rounds=cfg.XGB_EARLY_STOPPING_ROUNDS,
+            random_state=cfg.SEED,
+            n_jobs=-1,
+            verbosity=0,
+        )
 
     raise ValueError(f"Unknown MODEL: {cfg.MODEL!r}")
 
@@ -80,35 +92,33 @@ def build_pipeline(cfg):
     )
 
 
-def split_lgbm_inner_val(cfg, X, y):
+def split_inner_val(cfg, X, y, test_size):
     """
     Внутренний val (А) для early stopping внутри одного fit.
     X, y — train-часть фолда CV / holdout / весь train для сабмита.
-    Верни X_fit, X_es, y_fit, y_es (stratify по y; доля es — cfg.LGBM_ES_VAL_SIZE).
     """
     X_fit, X_es, y_fit, y_es = train_test_split(
         X,
         y,
-        test_size=cfg.LGBM_ES_VAL_SIZE,
+        test_size=test_size,
         random_state=cfg.SEED,
-        stratify=y
+        stratify=y,
     )
-    return (X_fit, X_es, y_fit, y_es)
+    return X_fit, X_es, y_fit, y_es
 
 
 def fit_lgbm_with_early_stop(cfg, X, y):
     """
     LightGBM: нет eval_fraction — отрезать inner val, препроцесс, model.fit(..., eval_X, eval_y, callbacks).
     
-    1. split_lgbm_inner_val(cfg, X, y)
+    1. split_inner_val(cfg, X, y, LGBM_ES_VAL_SIZE)
     2. pipeline = build_pipeline(cfg); prep + model
     3. prep.fit_transform(X_fit, y_fit); prep.transform(X_es)
     4. model.fit(..., eval_X=..., eval_y=..., early_stopping, ...)
     5. return pipeline (для predict на внешнем val / test)
     """
 
-
-    X_fit, X_es, y_fit, y_es = split_lgbm_inner_val(cfg, X, y)
+    X_fit, X_es, y_fit, y_es = split_inner_val(cfg, X, y, cfg.LGBM_ES_VAL_SIZE)
     pipeline = build_pipeline(cfg)
     prep = pipeline.named_steps["preprocess"]
     model = pipeline.named_steps["model"]
@@ -124,15 +134,31 @@ def fit_lgbm_with_early_stop(cfg, X, y):
     return pipeline
 
 
+def fit_xgb_with_early_stop(cfg, X, y):
+    """
+    XGBoost: как LGBM — inner val, prep на X_fit, model.fit(..., eval_set=...).
+    early_stopping_rounds задаётся в XGBClassifier (конструктор).
+    """
+    X_fit, X_es, y_fit, y_es = split_inner_val(cfg, X, y, cfg.XGB_ES_VAL_SIZE)
+    pipeline = build_pipeline(cfg)
+    prep = pipeline.named_steps["preprocess"]
+    model = pipeline.named_steps["model"]
+
+    X_fit = prep.fit_transform(X_fit, y_fit)
+    X_es = prep.transform(X_es)
+    model.fit(X_fit, y_fit, eval_set=[(X_es, y_es)], verbose=False)
+    return pipeline
+
 
 def train_pipeline(cfg, X, y):
     """
     CatBoost и остальное: обычный pipeline.fit.
-    LGBM: fit_lgbm_with_early_stop (inner val только для стопа, не CV-val фолда).
+    LGBM / XGB: inner val только для стопа, не CV-val фолда.
     """
-    
     if cfg.MODEL == "lgbm":
         return fit_lgbm_with_early_stop(cfg, X, y)
+    if cfg.MODEL == "xgb":
+        return fit_xgb_with_early_stop(cfg, X, y)
     pipeline = build_pipeline(cfg)
     pipeline.fit(X, y)
     return pipeline

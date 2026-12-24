@@ -25,7 +25,7 @@ COMPETITION = "titanic"
 EXPERIMENT_TAG = "v3"  # LGBM: inner val 20% + train_pipeline / fit_lgbm_with_early_stop (§4.6)
 
 # --- модель ---
-# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm" | "catboost" | "lgbm"
+# "dummy" | "logreg" | "knn" | "tree" | "rf" | "gbm" | "catboost" | "lgbm" | "xgb"
 MODEL = "lgbm"
 
 EXPERIMENT_NAME = make_experiment_name(COMPETITION, MODEL, EXPERIMENT_TAG)
@@ -78,6 +78,15 @@ LGBM_NUM_LEAVES = 7
 LGBM_MIN_CHILD_SAMPLES = 5
 LGBM_EARLY_STOPPING_ROUNDS = 30
 LGBM_ES_VAL_SIZE = 0.2
+
+# --- XGBoost (используется при MODEL == "xgb"), чеклист §4.6 ---
+# Старт как LGBM/CatBoost v3: depth=3, lr=0.05; inner val + early stopping в fit_xgb_with_early_stop.
+XGB_N_ESTIMATORS = 500
+XGB_LEARNING_RATE = 0.05
+XGB_MAX_DEPTH = 3
+XGB_MIN_CHILD_WEIGHT = 1
+XGB_EARLY_STOPPING_ROUNDS = 30
+XGB_ES_VAL_SIZE = 0.2
 
 # --- валидация ---
 # "cv" — только StratifiedKFold | "holdout" — один split train/val | "both" — сравнить в одном прогоне
