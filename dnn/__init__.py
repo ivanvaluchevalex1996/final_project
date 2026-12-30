@@ -1,0 +1,1 @@
+"""PyTorch MLP (Titanic): ноутбук, train/run, config в этом каталоге."""

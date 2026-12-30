@@ -10,3 +10,4 @@ scikit-learn
 catboost
 lightgbm
 xgboost
+torch

@@ -113,3 +113,4 @@ NUMERIC_FEATURES, CATEGORICAL_FEATURES = resolve_model_features(
     CATEGORICAL_FEATURES_ALL,
     DROP_FEATURES,
 )
+# MLP / PyTorch — каталог dnn/ (dnn/config.py, dnn_titanic.ipynb, python -m dnn.dnn_run)
