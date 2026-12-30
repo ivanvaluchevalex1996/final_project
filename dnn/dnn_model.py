@@ -1,22 +1,31 @@
-"""MLP для dnn_titanic / dnn_train (один скрытый слой: cfg.DNN_HIDDEN_SIZES[0])."""
+"""MLP для dnn_titanic / dnn_train (ширины скрытых слоёв — cfg.DNN_HIDDEN_SIZES)."""
 
 from __future__ import annotations
 
 import torch.nn as nn
 
 
-class MLP(nn.Module):
+class TitanicMLP(nn.Module):
+    """
+    DNN_HIDDEN_SIZES = [64, 32] → вход → Linear(64) → ReLU → Dropout → Linear(32) → … → Linear(1).
+    Один элемент [64] → один скрытый слой.
+    """
+
     def __init__(self, cfg, in_features: int, out_features: int = 1):
         super().__init__()
-        hidden = cfg.DNN_HIDDEN_SIZES[0]
-        self.layer_1 = nn.Linear(in_features, hidden)
-        self.act = nn.ReLU()
-        self.dropout = nn.Dropout(p=cfg.DNN_DROPOUT)
-        self.layer_2 = nn.Linear(hidden, out_features)
+        hiddens: list[int] = list(cfg.DNN_HIDDEN_SIZES)
+        if not hiddens:
+            raise ValueError("DNN_HIDDEN_SIZES не может быть пустым")
+
+        blocks: list[nn.Module] = []
+        prev = in_features
+        for width in hiddens:
+            blocks.append(nn.Linear(prev, width))
+            blocks.append(nn.ReLU())
+            blocks.append(nn.Dropout(p=cfg.DNN_DROPOUT))
+            prev = width
+        blocks.append(nn.Linear(prev, out_features))
+        self.net = nn.Sequential(*blocks)
 
     def forward(self, x):
-        x = self.layer_1(x)
-        x = self.act(x)
-        x = self.dropout(x)
-        x = self.layer_2(x)
-        return x
+        return self.net(x)

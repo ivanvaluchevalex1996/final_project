@@ -35,8 +35,8 @@ DNN_EXPERIMENT_TAG = "v3"  # v1 | v2 | v3
 DNN_EXPERIMENT_NAME = _classic.make_experiment_name(COMPETITION, "mlp", DNN_EXPERIMENT_TAG)
 DNN_SUBMISSION_PATH = SUBMISSION_DIR / f"{DNN_EXPERIMENT_NAME}.csv"
 
-# Пока один скрытый слой в MLP — используется только [0]; второй элемент не читается.
-DNN_HIDDEN_SIZES: list[int] = [64]
+# Каждое число — ширина своего скрытого слоя по порядку; [64] = один скрытый, [64, 32] = два.
+DNN_HIDDEN_SIZES: list[int] = [64, 32]
 DNN_LR = 1e-3
 DNN_BATCH_SIZE = 32
 DNN_EPOCHS = 50

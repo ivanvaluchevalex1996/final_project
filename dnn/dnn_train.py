@@ -13,7 +13,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from torch.optim.lr_scheduler import StepLR
 from torch.utils.data import DataLoader, TensorDataset
 
-from dnn.dnn_model import MLP
+from dnn.dnn_model import TitanicMLP
 from preprocessing import make_preprocess
 
 if TYPE_CHECKING:
@@ -149,7 +149,7 @@ def _fit_from_train_df(
     y_train,
     *X_extra: pd.DataFrame,
     fold: int | None = None,
-) -> tuple[MLP, list[np.ndarray]]:
+) -> tuple[TitanicMLP, list[np.ndarray]]:
     """
     Один блок для CV и submit: prep, при ES — inner split + loaders + ES, иначе фикс. эпохи.
     X_extra — кадры для transform тем же prep (внешний val, test, …).
@@ -168,7 +168,7 @@ def _fit_from_train_df(
         X_fit_np = prep.fit_transform(X_fit)
         X_es_np = prep.transform(X_es)
         extra_np = [prep.transform(X) for X in X_extra]
-        model = MLP(cfg, X_fit_np.shape[1]).to(device)
+        model = TitanicMLP(cfg, X_fit_np.shape[1]).to(device)
         X_fit_t, y_fit_t = _tensors(X_fit_np, y_fit)
         X_es_t, y_es_t = _tensors(X_es_np, y_es)
         train_loader = DataLoader(
@@ -186,7 +186,7 @@ def _fit_from_train_df(
 
     X_train_np = prep.fit_transform(X_train)
     extra_np = [prep.transform(X) for X in X_extra]
-    model = MLP(cfg, X_train_np.shape[1]).to(device)
+    model = TitanicMLP(cfg, X_train_np.shape[1]).to(device)
     X_tr_t, y_tr_t = _tensors(X_train_np, y_train)
     train_loader = DataLoader(
         TensorDataset(X_tr_t, y_tr_t),
